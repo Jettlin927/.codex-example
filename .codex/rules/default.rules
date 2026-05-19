@@ -1,0 +1,48 @@
+# Codex command approval examples for this repository.
+# Rules are evaluated by command prefix. The most restrictive matching rule wins.
+
+prefix_rule(
+    pattern = ["git", ["status", "diff", "log", "show", "branch"]],
+    decision = "allow",
+    justification = "Read-only git inspection is safe and useful.",
+    match = [
+        "git status",
+        "git diff -- AGENTS.md",
+        "git log --oneline -5",
+        "git show HEAD",
+        "git branch -vv",
+    ],
+    not_match = [
+        "git reset --hard",
+        "git push",
+    ],
+)
+
+prefix_rule(
+    pattern = ["gh", "pr", "view"],
+    decision = "prompt",
+    justification = "PR reads can touch network and account state, so ask before running outside the sandbox.",
+    match = [
+        "gh pr view 12",
+        "gh pr view --json title,body,comments",
+    ],
+)
+
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "forbidden",
+    justification = "Create a backup branch and ask the user before destructive branch realignment.",
+    match = [
+        "git reset --hard",
+        "git reset --hard origin/main",
+    ],
+)
+
+prefix_rule(
+    pattern = ["Remove-Item", "-Recurse"],
+    decision = "forbidden",
+    justification = "Use a narrow, reviewed delete command and verify the resolved path first.",
+    match = [
+        "Remove-Item -Recurse .\\build",
+    ],
+)

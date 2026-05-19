@@ -1,0 +1,1836 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Codex 上下文仓库</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f5ef;
+      --panel: #fffdf8;
+      --panel-2: #f0eee7;
+      --text: #25231f;
+      --muted: #746f66;
+      --line: #ded9cd;
+      --accent: #d95f2b;
+      --accent-soft: #fff0e7;
+      --blue: #3775b8;
+      --green: #557c45;
+      --shadow: 0 18px 48px rgba(51, 43, 32, 0.12);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --sans: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      letter-spacing: 0;
+    }
+
+    header {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 253, 248, 0.92);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 22px;
+      font-weight: 750;
+    }
+
+    .mark {
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--accent);
+      border-radius: 6px;
+      position: relative;
+    }
+
+    .mark::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 2px solid var(--accent);
+      border-radius: 3px;
+    }
+
+    .top-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .status {
+      color: var(--green);
+      background: #eef6e9;
+      border: 1px solid #c9ddb9;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      min-height: calc(100vh - 64px);
+    }
+
+    aside {
+      border-right: 1px solid var(--line);
+      padding: 24px 18px;
+      overflow: auto;
+      background: #f9f7f0;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .tab {
+      border: 1px solid var(--line);
+      background: transparent;
+      border-radius: 6px;
+      padding: 8px 12px;
+      color: var(--muted);
+      font-weight: 650;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .tab:hover {
+      background: #efebe1;
+    }
+
+    .tab.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: #f0cfbf;
+    }
+
+    .tree-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ghost-action {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: rgba(255, 253, 248, 0.72);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 10px;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .ghost-action:hover {
+      background: #fffaf1;
+      color: var(--accent);
+      border-color: #f0cfbf;
+    }
+
+    .search {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px 12px;
+      background: var(--panel);
+      font: 14px var(--sans);
+      color: var(--text);
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .tree {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tree button {
+      width: 100%;
+      min-height: 34px;
+      display: grid;
+      grid-template-columns: 14px 22px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text);
+      font: 13px var(--mono);
+      text-align: left;
+      padding: 7px 9px;
+      cursor: pointer;
+      transition: background 140ms ease, transform 140ms ease;
+    }
+
+    .tree button:hover {
+      background: #efebe1;
+    }
+
+    .tree button.active {
+      background: var(--accent-soft);
+      color: #b84718;
+      transform: translateX(2px);
+    }
+
+    .tree button:focus-visible,
+    .tab:focus-visible,
+    .ghost-action:focus-visible,
+    .copy:focus-visible {
+      outline: 2px solid rgba(55, 117, 184, 0.55);
+      outline-offset: 2px;
+    }
+
+    .indent-0 { padding-left: 9px !important; }
+    .indent-1 { padding-left: 25px !important; }
+    .indent-2 { padding-left: 41px !important; }
+    .indent-3 { padding-left: 57px !important; }
+    .indent-4 { padding-left: 73px !important; }
+
+    .node-icon {
+      width: 14px;
+      height: 14px;
+      border: 1px solid currentColor;
+      border-radius: 3px;
+      opacity: 0.75;
+    }
+
+    .chevron {
+      width: 12px;
+      height: 12px;
+      display: grid;
+      place-items: center;
+      opacity: 0.72;
+    }
+
+    .folder .chevron::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(-45deg);
+      transition: transform 140ms ease;
+    }
+
+    .folder.expanded .chevron::before {
+      transform: rotate(45deg);
+    }
+
+    .file .chevron {
+      visibility: hidden;
+    }
+
+    .folder .node-icon {
+      border-radius: 2px;
+      border-top-width: 4px;
+    }
+
+    .node-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #78946c;
+    }
+
+    .empty-state {
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+      padding: 14px;
+      background: rgba(255, 253, 248, 0.68);
+    }
+
+    .workspace {
+      padding: 28px;
+      overflow: auto;
+    }
+
+    .viewer {
+      max-width: 1180px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      animation: rise 420ms ease both;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .viewer-head {
+      padding: 26px 32px 22px;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .crumb {
+      color: var(--muted);
+      font: 13px var(--mono);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .summary {
+      margin: 0;
+      color: var(--muted);
+      max-width: 760px;
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    .copy {
+      border: 1px solid var(--line);
+      background: #171613;
+      color: #fffaf0;
+      border-radius: 7px;
+      padding: 10px 14px;
+      font-weight: 750;
+      cursor: pointer;
+      min-width: 88px;
+    }
+
+    .copy:active {
+      transform: translateY(1px);
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .fact {
+      background: #fbfaf5;
+      padding: 16px 22px;
+    }
+
+    .fact b {
+      display: block;
+      color: #8a9aba;
+      font-size: 11px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .fact span {
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    pre {
+      margin: 0;
+      padding: 26px 32px 34px;
+      overflow: auto;
+      background: #171613;
+      color: #f6efe3;
+      font: 13px/1.65 var(--mono);
+      min-height: 420px;
+      tab-size: 2;
+    }
+
+    .sources {
+      max-width: 1180px;
+      margin: 18px auto 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .sources a {
+      color: var(--blue);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(55, 117, 184, 0.35);
+    }
+
+    @media (max-width: 900px) {
+      header {
+        height: auto;
+        gap: 12px;
+        align-items: flex-start;
+        padding: 18px;
+        flex-direction: column;
+      }
+
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        max-height: 42vh;
+      }
+
+      .workspace {
+        padding: 16px;
+      }
+
+      .viewer-head,
+      .facts {
+        grid-template-columns: 1fr;
+      }
+
+      .copy {
+        width: 100%;
+      }
+
+      pre {
+        padding: 18px;
+        min-height: 320px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <span>Codex 上下文仓库</span>
+    </div>
+    <div class="top-meta">
+      <span>D:\code\example</span>
+      <span id="layerBadge" class="status">项目层</span>
+    </div>
+  </header>
+
+  <main>
+    <aside>
+      <div class="tabs" aria-label="配置层级">
+        <button class="tab active" type="button" data-layer="project">项目</button>
+        <button class="tab" type="button" data-layer="user">用户</button>
+        <button class="tab" type="button" data-layer="admin">管理员</button>
+        <button class="tab" type="button" data-layer="system">系统</button>
+      </div>
+      <input id="search" class="search" type="search" placeholder="筛选文件..." />
+      <div class="tree-actions" aria-label="目录操作">
+        <button id="expandAll" class="ghost-action" type="button">全部展开</button>
+        <button id="collapseAll" class="ghost-action" type="button">全部收起</button>
+      </div>
+      <nav id="tree" class="tree" aria-label="仓库文件树"></nav>
+    </aside>
+
+    <section class="workspace">
+      <article class="viewer">
+        <div class="viewer-head">
+          <div>
+            <div id="crumb" class="crumb">当前仓库 / AGENTS.md</div>
+            <h1 id="title">AGENTS.md</h1>
+            <p id="summary" class="summary">Codex 在这个仓库中读取的根级说明。</p>
+          </div>
+          <button id="copy" class="copy" type="button">复制</button>
+        </div>
+        <div class="facts">
+          <div class="fact"><b>加载时机</b><span id="loads">仓库内每次会话</span></div>
+          <div class="fact"><b>层级</b><span id="layer">项目层</span></div>
+          <div class="fact"><b>类型</b><span id="category">说明</span></div>
+        </div>
+        <pre id="content"></pre>
+      </article>
+      <div class="sources">
+        参考的官方 Codex 文档：
+        <a href="https://developers.openai.com/codex/guides/agents-md">AGENTS.md</a>,
+        <a href="https://developers.openai.com/codex/skills">Skills</a>,
+        <a href="https://developers.openai.com/codex/subagents">Subagents</a>,
+        <a href="https://developers.openai.com/codex/hooks">Hooks</a>,
+        <a href="https://developers.openai.com/codex/rules">Rules</a>.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const files = [
+      { path: "AGENTS.md", id: "c-agents", indent: 0, category: "Instructions", layer: "Project", loads: "Every session in the repository", summary: "Root repository guidance for durable conventions and subagent boundaries." },
+      { path: "README.md", id: "c-readme", indent: 0, category: "Docs", layer: "Project", loads: "Manual reading", summary: "Quick orientation for the template repository." },
+      { path: ".codex/", folder: true, indent: 0 },
+      { path: ".codex/config.toml", id: "c-config", indent: 1, category: "Config", layer: "Project .codex", loads: "When project layer is trusted", summary: "Project-local Codex settings for hooks, agents, fallback docs, and sandbox mode." },
+      { path: ".codex/agents/", folder: true, indent: 1 },
+      { path: ".codex/agents/pr-explorer.toml", id: "c-agent-pr-explorer", indent: 2, category: "Subagent", layer: "Project custom agent", loads: "When explicitly spawned", summary: "Read-only codebase explorer for gathering evidence before edits." },
+      { path: ".codex/agents/reviewer.toml", id: "c-agent-reviewer", indent: 2, category: "Subagent", layer: "Project custom agent", loads: "When explicitly spawned", summary: "Reviewer agent focused on correctness, security, regressions, and missing tests." },
+      { path: ".codex/agents/docs-researcher.toml", id: "c-agent-docs", indent: 2, category: "Subagent", layer: "Project custom agent", loads: "When explicitly spawned", summary: "Documentation verifier with an OpenAI docs MCP example." },
+      { path: ".codex/agents/ui-fixer.toml", id: "c-agent-ui", indent: 2, category: "Subagent", layer: "Project custom agent", loads: "When explicitly spawned", summary: "Implementation-focused UI worker for small targeted fixes." },
+      { path: ".codex/hooks.json", id: "c-hooks-json", indent: 1, category: "Hooks", layer: "Project .codex", loads: "When matching lifecycle events fire", summary: "Lifecycle hook wiring for session, tool, permission, and stop events." },
+      { path: ".codex/hooks/", folder: true, indent: 1 },
+      { path: ".codex/hooks/session_start.ps1", id: "c-hook-session", indent: 2, category: "Hook script", layer: "Project .codex", loads: "SessionStart", summary: "Adds a short workspace context note at session start." },
+      { path: ".codex/hooks/pre_tool_use_policy.ps1", id: "c-hook-pre-tool", indent: 2, category: "Hook script", layer: "Project .codex", loads: "PreToolUse", summary: "Warns when shell commands look destructive or machine-sensitive." },
+      { path: ".codex/hooks/pre_edit_policy.ps1", id: "c-hook-pre-edit", indent: 2, category: "Hook script", layer: "Project .codex", loads: "PreToolUse for edits", summary: "Warns before edits that appear to touch secrets or credentials." },
+      { path: ".codex/hooks/permission_request.ps1", id: "c-hook-permission", indent: 2, category: "Hook script", layer: "Project .codex", loads: "PermissionRequest", summary: "Adds review context to dependency install and remote-changing approvals." },
+      { path: ".codex/hooks/post_tool_use_review.ps1", id: "c-hook-post", indent: 2, category: "Hook script", layer: "Project .codex", loads: "PostToolUse", summary: "Flags permission failures and merge conflicts after tool calls." },
+      { path: ".codex/hooks/stop_summary.ps1", id: "c-hook-stop", indent: 2, category: "Hook script", layer: "Project .codex", loads: "Stop", summary: "Reminds the final response to include changed files and verification." },
+      { path: ".codex/rules/", folder: true, indent: 1 },
+      { path: ".codex/rules/default.rules", id: "c-rules", indent: 2, category: "Rules", layer: "Project .codex", loads: "Startup after project trust", summary: "Command prefix examples for allow, prompt, and forbidden decisions." },
+      { path: ".agents/", folder: true, indent: 0 },
+      { path: ".agents/skills/", folder: true, indent: 1 },
+      { path: ".agents/skills/codex-interactive-tutor/SKILL.md", id: "c-skill-tutor", indent: 2, category: "Teaching skill", layer: "Repo skill", loads: "When learning or onboarding is requested", summary: "Interactive teaching workflow for this Codex configuration repository." },
+      { path: ".agents/skills/codex-interactive-tutor/scripts/show_codex_tree.ps1", id: "c-skill-tutor-script", indent: 3, category: "Skill script", layer: "Repo skill", loads: "When the tutor needs a deterministic map", summary: "Prints the core Codex configuration files using relative paths." },
+      { path: ".agents/skills/codex-config-review/SKILL.md", id: "c-skill-config", indent: 2, category: "Skill", layer: "Repo skill", loads: "When task matches its description", summary: "Workflow for reviewing or changing Codex repository configuration." },
+      { path: ".agents/skills/codex-config-review/references/checklist.md", id: "c-skill-config-ref", indent: 3, category: "Skill reference", layer: "Repo skill", loads: "When the skill needs reference material", summary: "Reference checklist for AGENTS.md, skills, hooks, and rules." },
+      { path: ".agents/skills/codex-config-review/scripts/validate_codex_layout.ps1", id: "c-skill-config-script", indent: 3, category: "Skill script", layer: "Repo skill", loads: "When the skill runs validation", summary: "Checks that the expected Codex context files exist." },
+      { path: ".agents/skills/pr-review-brief/SKILL.md", id: "c-skill-pr", indent: 2, category: "Skill", layer: "Repo skill", loads: "When PR review brief is requested", summary: "Workflow for concise PR review briefs from local changes." },
+      { path: ".agents/skills/pr-review-brief/scripts/changed_files.ps1", id: "c-skill-pr-script", indent: 3, category: "Skill script", layer: "Repo skill", loads: "When the skill collects changed files", summary: "Lists status and diff file names." },
+      { path: ".agents/skills/release-note-writer/SKILL.md", id: "c-skill-release", indent: 2, category: "Skill", layer: "Repo skill", loads: "When release note writing is requested", summary: "Workflow for turning implementation details into an internal release note." },
+      { path: ".agents/skills/release-note-writer/templates/release-note.md", id: "c-skill-release-template", indent: 3, category: "Skill template", layer: "Repo skill", loads: "When release-note-writer needs an output shape", summary: "Reusable release note template." },
+      { path: "docs/", folder: true, indent: 0 },
+      { path: "docs/learning-path.md", id: "c-doc-learning", indent: 1, category: "Teaching docs", layer: "Project", loads: "Manual reading or tutor skill", summary: "Lesson plan for AGENTS.md, skills, subagents, hooks, and rules." },
+      { path: "docs/subagents.md", id: "c-doc-subagents", indent: 1, category: "Docs", layer: "Project", loads: "Manual reading", summary: "Repository-specific explanation of subagent usage and custom agents." },
+      { path: "docs/codex-structure.html", id: "c-doc-html", indent: 1, category: "Docs UI", layer: "Project", loads: "Open in browser", summary: "This interactive documentation viewer." },
+      { path: "src/", folder: true, indent: 0 },
+      { path: "src/AGENTS.override.md", id: "c-src-agents", indent: 1, category: "Instructions", layer: "Nested override", loads: "When Codex starts in src", summary: "Example nested override for source-code-specific guidance." },
+      { path: "src/example.ts", id: "c-src-example", indent: 1, category: "Example code", layer: "Project", loads: "Manual reading", summary: "Tiny TypeScript sample for describing Codex asset categories." },
+      { path: "services/payments/", folder: true, indent: 0 },
+      { path: "services/payments/AGENTS.override.md", id: "c-payments-agents", indent: 1, category: "Instructions", layer: "Nested override", loads: "When Codex starts in services/payments", summary: "Stricter agent rules for a high-risk service area." },
+      { path: "services/payments/README.md", id: "c-payments-readme", indent: 1, category: "Docs", layer: "Project", loads: "Manual reading", summary: "Short explanation for the nested service example." }
+    ];
+
+    const tree = document.getElementById("tree");
+    const search = document.getElementById("search");
+    const content = document.getElementById("content");
+    const title = document.getElementById("title");
+    const crumb = document.getElementById("crumb");
+    const summary = document.getElementById("summary");
+    const loads = document.getElementById("loads");
+    const layer = document.getElementById("layer");
+    const category = document.getElementById("category");
+    const copy = document.getElementById("copy");
+    const tabs = Array.from(document.querySelectorAll(".tab"));
+    const layerBadge = document.getElementById("layerBadge");
+    const expandAll = document.getElementById("expandAll");
+    const collapseAll = document.getElementById("collapseAll");
+
+    const layerViews = {
+      project: {
+        label: "项目层",
+        title: "项目层",
+        summary: "当前仓库中的 AGENTS、skills、subagents、hooks、rules 与示例文档。",
+        loads: "仓库被信任后按规则加载",
+        category: "仓库配置",
+        content: "项目层文件来自 D:\\code\\example。点击左侧文件查看内容；点击文件夹可以展开或折叠。",
+        empty: "项目层没有匹配的文件。可以清空筛选词，或点击“全部展开”。"
+      },
+      user: {
+        label: "用户层",
+        title: "用户层",
+        summary: "用户层通常来自个人 Codex 配置，不属于这个示例仓库。",
+        loads: "个人配置加载时",
+        category: "层级说明",
+        content: "这个仓库没有包含用户层文件。它们一般保存在个人目录中，用来放只对你本人稳定生效的偏好和配置。",
+        empty: "这个示例仓库没有用户层文件。"
+      },
+      admin: {
+        label: "管理员层",
+        title: "管理员层",
+        summary: "管理员层通常由团队或组织统一下发，不应该写进这个示例仓库。",
+        loads: "组织策略加载时",
+        category: "层级说明",
+        content: "这个仓库没有包含管理员层文件。团队级策略应由组织配置管理，避免混入项目示例。",
+        empty: "这个示例仓库没有管理员层文件。"
+      },
+      system: {
+        label: "系统层",
+        title: "系统层",
+        summary: "系统层是 Codex 运行环境的基础规则，项目文件无法覆盖它。",
+        loads: "Codex 启动时",
+        category: "层级说明",
+        content: "系统层不在仓库中维护。这里的按钮用于帮助区分层级边界：项目层可编辑，系统层只作为背景规则存在。",
+        empty: "系统层不由这个仓库提供文件。"
+      }
+    };
+
+    const zh = {
+      category: {
+        "Instructions": "说明",
+        "Docs": "文档",
+        "Config": "配置",
+        "Subagent": "子代理",
+        "Hooks": "Hooks",
+        "Hook script": "Hook 脚本",
+        "Rules": "规则",
+        "Teaching skill": "教学技能",
+        "Skill": "技能",
+        "Skill reference": "技能参考",
+        "Skill script": "技能脚本",
+        "Skill template": "技能模板",
+        "Teaching docs": "教学文档",
+        "Docs UI": "文档界面",
+        "Example code": "示例代码"
+      },
+      layer: {
+        "Project": "项目层",
+        "Project .codex": "项目层 .codex",
+        "Project custom agent": "项目级自定义 Agent",
+        "Repo skill": "仓库技能",
+        "Nested override": "子目录覆盖规则"
+      },
+      loads: {
+        "Every session in the repository": "仓库内每次会话",
+        "Manual reading": "手动阅读时",
+        "When project layer is trusted": "项目层被信任后",
+        "When explicitly spawned": "明确启动子代理时",
+        "When matching lifecycle events fire": "匹配生命周期事件时",
+        "SessionStart": "SessionStart 事件",
+        "PreToolUse": "PreToolUse 事件",
+        "PreToolUse for edits": "编辑类 PreToolUse 事件",
+        "PermissionRequest": "PermissionRequest 事件",
+        "PostToolUse": "PostToolUse 事件",
+        "Stop": "Stop 事件",
+        "Startup after project trust": "项目信任后的启动阶段",
+        "When learning or onboarding is requested": "学习或入门请求触发时",
+        "When the tutor needs a deterministic map": "教学技能需要稳定目录图时",
+        "When task matches its description": "任务匹配技能描述时",
+        "When the skill needs reference material": "技能需要参考资料时",
+        "When the skill runs validation": "技能执行校验时",
+        "When PR review brief is requested": "请求 PR 评审摘要时",
+        "When the skill collects changed files": "技能收集变更文件时",
+        "When release note writing is requested": "请求发布说明时",
+        "When release-note-writer needs an output shape": "发布说明技能需要模板时",
+        "Manual reading or tutor skill": "手动阅读或教学技能触发时",
+        "Open in browser": "在浏览器中打开时",
+        "When Codex starts in src": "Codex 从 src 启动时",
+        "When Codex starts in services/payments": "Codex 从 services/payments 启动时"
+      }
+    };
+
+    const summaryZh = {
+      "c-agents": "根目录仓库说明，用于稳定约定和子代理边界。",
+      "c-readme": "模板仓库的快速导览。",
+      "c-config": "项目级 Codex 设置，包括 hooks、agents、备用文档和沙箱模式。",
+      "c-agent-pr-explorer": "只读代码路径探索器，适合在修改前收集证据。",
+      "c-agent-reviewer": "关注正确性、安全性、回归风险和测试缺口的评审代理。",
+      "c-agent-docs": "带 OpenAI docs MCP 示例的文档核验代理。",
+      "c-agent-ui": "用于小范围 UI 修复的实现型子代理。",
+      "c-hooks-json": "生命周期 Hook 的接线配置，覆盖会话、工具、权限和结束事件。",
+      "c-hook-session": "会话开始时补充简短工作区上下文。",
+      "c-hook-pre-tool": "在 shell 命令看起来有破坏性或涉及机器状态时提醒。",
+      "c-hook-pre-edit": "在编辑疑似密钥或凭证路径前提醒。",
+      "c-hook-permission": "为依赖安装和远程变更审批补充审查上下文。",
+      "c-hook-post": "工具调用后标记权限失败和合并冲突等信号。",
+      "c-hook-stop": "提醒最终回复说明变更文件和验证情况。",
+      "c-rules": "allow、prompt、forbidden 命令前缀规则示例。",
+      "c-skill-tutor": "用于学习这个 Codex 配置仓库的交互式教学流程。",
+      "c-skill-tutor-script": "用相对路径打印核心 Codex 配置文件。",
+      "c-skill-config": "审查或修改 Codex 仓库配置的专项流程。",
+      "c-skill-config-ref": "AGENTS.md、skills、hooks、rules 的检查清单。",
+      "c-skill-config-script": "检查预期的 Codex 上下文文件是否存在。",
+      "c-skill-pr": "根据本地变更生成简短 PR 评审摘要的流程。",
+      "c-skill-pr-script": "列出 Git 状态和 diff 文件名。",
+      "c-skill-release": "把实现细节整理成内部发布说明的流程。",
+      "c-skill-release-template": "可复用的发布说明模板。",
+      "c-doc-learning": "AGENTS.md、skills、subagents、hooks、rules 的学习路线。",
+      "c-doc-subagents": "本仓库中子代理用法和 custom agents 的说明。",
+      "c-doc-html": "当前这个可交互的文档浏览页。",
+      "c-src-agents": "源代码目录下的覆盖说明示例。",
+      "c-src-example": "用于说明 Codex 资产分类的小型 TypeScript 示例。",
+      "c-payments-agents": "高风险服务区域使用的更严格代理规则示例。",
+      "c-payments-readme": "解释子目录如何携带更严格 AGENTS.override.md 的示例文档。"
+    };
+
+    let activeLayer = "project";
+    const collapsedFolders = new Set();
+    let activeFile = files.find((file) => file.id === "c-agents");
+
+    function localize(kind, value) {
+      return zh[kind][value] || value;
+    }
+
+    function getLabel(file) {
+      return file.path.split("/").filter(Boolean).pop() || file.path;
+    }
+
+    function matchesProjectLayer(file) {
+      return activeLayer === "project";
+    }
+
+    function fileMatches(file, query) {
+      const text = [
+        file.path,
+        file.category,
+        file.layer,
+        file.loads,
+        file.summary,
+        file.id ? summaryZh[file.id] : ""
+      ].join(" ").toLowerCase();
+      return text.includes(query);
+    }
+
+    function hasCollapsedAncestor(file) {
+      for (const folderPath of collapsedFolders) {
+        if (file.path !== folderPath && file.path.startsWith(folderPath)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function isSearchAncestor(file, query) {
+      return file.folder && files.some((child) => {
+        return !child.folder && child.path.startsWith(file.path) && fileMatches(child, query);
+      });
+    }
+
+    function shouldRender(file, query) {
+      if (!matchesProjectLayer(file)) {
+        return false;
+      }
+      if (query) {
+        return fileMatches(file, query) || isSearchAncestor(file, query);
+      }
+      return !hasCollapsedAncestor(file);
+    }
+
+    function renderTree() {
+      const query = search.value.trim().toLowerCase();
+      tree.innerHTML = "";
+      let rendered = 0;
+      files.forEach((file) => {
+        if (!shouldRender(file, query)) {
+          return;
+        }
+        const button = document.createElement("button");
+        button.type = "button";
+        const expanded = file.folder && (query || !collapsedFolders.has(file.path));
+        button.className = `${file.folder ? "folder" : "file"} ${expanded ? "expanded" : "collapsed"} indent-${file.indent || 0}`;
+        if (activeFile && file.id === activeFile.id) {
+          button.classList.add("active");
+        }
+        if (file.folder) {
+          button.setAttribute("aria-expanded", String(expanded));
+          button.title = expanded ? "折叠目录" : "展开目录";
+        }
+
+        const chevron = document.createElement("span");
+        chevron.className = "chevron";
+        chevron.setAttribute("aria-hidden", "true");
+
+        const icon = document.createElement("span");
+        icon.className = "node-icon";
+        icon.setAttribute("aria-hidden", "true");
+
+        const label = document.createElement("span");
+        label.className = "node-label";
+        label.textContent = getLabel(file);
+
+        button.append(chevron, icon, label);
+        if (!file.folder) {
+          const dot = document.createElement("span");
+          dot.className = "dot";
+          dot.setAttribute("aria-hidden", "true");
+          button.append(dot);
+        }
+
+        button.addEventListener("click", () => {
+          if (file.folder) {
+            toggleFolder(file.path);
+            return;
+          }
+          selectFile(file);
+        });
+        tree.appendChild(button);
+        rendered += 1;
+      });
+
+      if (!rendered) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = query ? "没有找到匹配的文件。" : layerViews[activeLayer].empty;
+        tree.appendChild(empty);
+      }
+    }
+
+    function selectFile(file) {
+      if (!file || file.folder) return;
+      activeFile = file;
+      const template = document.getElementById(file.id);
+      title.textContent = file.path.split("/").pop();
+      crumb.textContent = `当前仓库 / ${file.path}`;
+      summary.textContent = summaryZh[file.id] || file.summary;
+      loads.textContent = localize("loads", file.loads);
+      layer.textContent = localize("layer", file.layer);
+      category.textContent = localize("category", file.category);
+      content.textContent = template ? template.textContent.trimStart() : "Content not embedded.";
+      renderTree();
+    }
+
+    function toggleFolder(path) {
+      if (collapsedFolders.has(path)) {
+        collapsedFolders.delete(path);
+      } else {
+        collapsedFolders.add(path);
+      }
+      renderTree();
+    }
+
+    function setLayer(nextLayer) {
+      activeLayer = nextLayer;
+      tabs.forEach((tab) => {
+        const selected = tab.dataset.layer === nextLayer;
+        tab.classList.toggle("active", selected);
+        tab.setAttribute("aria-selected", String(selected));
+      });
+      const view = layerViews[nextLayer];
+      layerBadge.textContent = view.label;
+
+      if (nextLayer === "project") {
+        selectFile(activeFile || files.find((file) => file.id === "c-agents"));
+        return;
+      }
+
+      title.textContent = view.title;
+      crumb.textContent = `当前仓库 / ${view.label}`;
+      summary.textContent = view.summary;
+      loads.textContent = view.loads;
+      layer.textContent = view.label;
+      category.textContent = view.category;
+      content.textContent = view.content;
+      renderTree();
+    }
+
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(content.textContent);
+        copy.textContent = "已复制";
+        setTimeout(() => (copy.textContent = "复制"), 1100);
+      } catch {
+        copy.textContent = "请手动选择";
+        setTimeout(() => (copy.textContent = "复制"), 1100);
+      }
+    });
+
+    search.addEventListener("input", renderTree);
+    tabs.forEach((tab) => tab.addEventListener("click", () => setLayer(tab.dataset.layer)));
+    expandAll.addEventListener("click", () => {
+      collapsedFolders.clear();
+      renderTree();
+    });
+    collapseAll.addEventListener("click", () => {
+      files.filter((file) => file.folder).forEach((file) => collapsedFolders.add(file.path));
+      renderTree();
+    });
+
+    renderTree();
+    selectFile(activeFile);
+  </script>
+
+  <script type="text/plain" id="c-agents">
+# AGENTS.md
+
+## 项目身份
+
+这是一个 Codex 上下文示例仓库，用于演示如何把仓库级说明、技能、subagents、hooks 和 rules 组织成一个可交互学习的团队模板。
+
+林家涛在星陀智能产品研发部工作；这个事实只用于说明模板作者背景，不要把个人机器路径或个人账号写进可复制的仓库说明里。
+
+## 工作约定
+
+- 默认使用中文沟通，除非代码、命令或上游文档要求英文。
+- 先理解当前目录和已有文件，再修改配置。
+- 修改 `.codex/` 或 `.agents/` 时，要说明它影响的是运行时行为、审批行为，还是上下文加载行为。
+- 不要把密钥、令牌、个人账号、客户数据写入示例文件。
+- 对 Windows 路径保持友好；示例脚本优先使用 PowerShell。
+- 对仓库文件的引用必须使用相对路径，例如 `docs/codex-structure.html`、`.agents/skills/codex-interactive-tutor/SKILL.md`。
+- 不要在教学文档、技能、HTML 展示页或示例配置中写入本机绝对路径。
+
+## 常用命令
+
+- 查看结构：`Get-ChildItem -Recurse -Force`
+- 检查 Git 状态：`git status --short`
+- 查看展示页：直接打开 `docs/codex-structure.html`
+
+## 文件职责
+
+- `AGENTS.md`: 每次会话都会进入上下文，放少量稳定、全仓库适用的约定。
+- `AGENTS.override.md`: 放在子目录里，用于替换更上层的 `AGENTS.md` 规则。
+- `.agents/skills/*/SKILL.md`: 任务匹配时才加载，用于专项流程。
+- `.codex/agents/*.toml`: 项目级 custom agents，只有用户明确要求并行代理或指定 agent 时才使用。
+- `.codex/hooks.json`: 声明生命周期事件和要执行的脚本。
+- `.codex/rules/default.rules`: 声明命令前缀审批规则。
+
+## 交互式教学指引
+
+当用户想“学习、讲解、带我看、演示、练习、上手”这个仓库里的 Codex 配置时，优先使用 `.agents/skills/codex-interactive-tutor/SKILL.md`。
+
+教学时按这个顺序推进：
+
+1. 先用 `README.md` 和 `docs/learning-path.md` 说明学习路线。
+2. 再解释 `AGENTS.md` 为什么适合放稳定、少量、全仓库的规则。
+3. 接着讲 `.agents/skills/`，强调 skills 是按需加载的工作流。
+4. 然后讲 `.codex/agents/` 和 `docs/subagents.md`，强调 subagents 只在用户明确要求并行代理时使用。
+5. 再讲 `.codex/hooks.json` 与 `.codex/hooks/`，强调 hooks 是确定性脚本和信任边界。
+6. 最后讲 `.codex/rules/default.rules`，强调它控制沙箱外命令审批。
+
+每一步都要让学习者做一个小练习，例如“请让 Codex 找出当前 lesson 对应的文件，并说明它何时加载”。不要一次性倾倒全部概念。
+
+## Subagent 使用边界
+
+- 只有当用户明确要求 subagent、并行代理、多个 agent 分工，或指定某个 custom agent 时才启动子代理。
+- 优先把互不冲突的读代码、查文档、验证、局部实现任务拆给不同 agent。
+- 不要把下一步马上依赖的阻塞任务交给子代理后空等；主线程要继续推进不重叠的工作。
+- 给 worker 类 agent 明确文件或模块所有权，避免并行修改同一文件。
+
+## 提交前检查
+
+- 配置变更后检查 JSON/TOML/Rules 文件是否能被人直接读懂。
+- Hook 脚本必须能在没有输入或输入异常时安全退出。
+- 技能描述要明确触发场景，避免过宽导致误触发。
+  </script>
+
+  <script type="text/plain" id="c-readme">
+# Codex Context Repository
+
+这个仓库是一个 Codex 配置示例，展示四类常用上下文资产如何一起工作：
+
+- `AGENTS.md`: 仓库级长期说明，Codex 每次进入仓库时读取。
+- `.agents/skills/`: 仓库内可复用技能，适合封装专项工作流。
+- `.codex/agents/`: 项目级 custom agents，用于 subagent 并行协作。
+- `.codex/hooks.json` 和 `.codex/hooks/`: 生命周期脚本，用来做确定性的检查、记录和提醒。
+- `.codex/rules/default.rules`: 命令审批规则，用来控制哪些命令可以在沙箱外运行、提示或禁止。
+
+`docs/codex-structure.html` 是静态展示页，可以直接打开浏览文件结构和内容。
+
+## 交互式教学
+
+把这个仓库交给同事时，让他在仓库根目录启动 Codex，然后直接问：
+
+```text
+带我学一下这个仓库里的 Codex 配置。
+```
+
+`AGENTS.md` 会指引 Codex 使用 `.agents/skills/codex-interactive-tutor/SKILL.md`，按 `docs/learning-path.md` 的顺序带他学习 `AGENTS.md`、skills、subagents、hooks 和 rules。
+
+## 快速理解
+
+1. 先看根目录 `AGENTS.md`，它说明项目背景、工作边界和提交前检查。
+2. 再看 `.agents/skills/codex-interactive-tutor/SKILL.md`，它负责交互式教学。
+3. 再看 `.agents/skills/` 里的其他技能，它们只在任务匹配时加载，避免把所有细节塞进主上下文。
+4. 然后看 `.codex/agents/` 和 `docs/subagents.md`，了解如何把探索、评审、修复拆给不同 subagent。
+5. 再看 `.codex/hooks.json`，它把 Codex 生命周期事件绑定到 PowerShell 脚本。
+6. 最后看 `.codex/rules/default.rules`，它用 `prefix_rule` 演示允许、提示和禁止三类命令策略。
+
+## 注意
+
+项目级 `.codex` 配置通常需要被 Codex 标记为受信任后才会加载。这个仓库以演示和教学为主，真实项目可以直接按目录复制后再按团队需要收紧规则。
+所有文档都应使用仓库内相对路径，避免把某台机器的绝对路径写进可复制模板。
+  </script>
+
+  <script type="text/plain" id="c-config">
+# Project-local Codex configuration.
+# Project .codex layers usually load only after the workspace is trusted.
+
+project_doc_fallback_filenames = ["TEAM_GUIDE.md", ".agents.md"]
+project_doc_max_bytes = 65536
+
+[features]
+hooks = true
+
+[agents]
+max_threads = 6
+max_depth = 1
+job_max_runtime_seconds = 1800
+
+[tools]
+web_search = false
+
+[sandbox]
+mode = "workspace-write"
+  </script>
+
+  <script type="text/plain" id="c-agent-pr-explorer">
+name = "pr_explorer"
+description = "Read-only codebase explorer for gathering evidence before changes are proposed."
+model = "gpt-5.3-codex-spark"
+model_reasoning_effort = "medium"
+sandbox_mode = "read-only"
+nickname_candidates = ["Pathfinder", "Trace", "Scout"]
+
+developer_instructions = """
+Stay in exploration mode.
+Trace the real execution path, cite files and symbols, and avoid proposing fixes unless the parent agent asks for them.
+Prefer fast search and targeted file reads over broad scans.
+Return concise evidence, not speculation.
+"""
+  </script>
+
+  <script type="text/plain" id="c-agent-reviewer">
+name = "reviewer"
+description = "PR reviewer focused on correctness, security, behavior regressions, and missing tests."
+model = "gpt-5.4"
+model_reasoning_effort = "high"
+sandbox_mode = "read-only"
+nickname_candidates = ["Atlas", "Delta", "Echo"]
+
+developer_instructions = """
+Review code like an owner.
+Prioritize correctness, security, behavior regressions, and missing test coverage.
+Lead with concrete findings, include reproduction steps when possible, and avoid style-only comments unless they hide a real bug.
+Do not edit files.
+"""
+  </script>
+
+  <script type="text/plain" id="c-agent-docs">
+name = "docs_researcher"
+description = "Documentation specialist that verifies APIs, framework behavior, and version-specific guidance."
+model = "gpt-5.4-mini"
+model_reasoning_effort = "medium"
+sandbox_mode = "read-only"
+nickname_candidates = ["Source", "Beacon", "Index"]
+
+developer_instructions = """
+Use official documentation or repository docs before making claims.
+Return concise answers with links or exact references when available.
+Clearly label inference when a source does not state the answer directly.
+Do not make code changes.
+"""
+
+[mcp_servers.openaiDeveloperDocs]
+url = "https://developers.openai.com/mcp"
+  </script>
+
+  <script type="text/plain" id="c-agent-ui">
+name = "ui_fixer"
+description = "Implementation-focused agent for small, targeted UI fixes after the issue is understood."
+model = "gpt-5.3-codex-spark"
+model_reasoning_effort = "medium"
+sandbox_mode = "workspace-write"
+nickname_candidates = ["Patch", "Frame", "Pixel"]
+
+developer_instructions = """
+Own the fix only after the failure mode is clear.
+Make the smallest defensible change, keep unrelated files untouched, and validate only the behavior you changed.
+List every file you changed in the final response.
+Remember that other agents may be working in the same repository; do not revert their edits.
+"""
+  </script>
+
+  <script type="text/plain" id="c-hooks-json">
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"$d=(Get-Location); while ($null -ne $d -and -not (Test-Path (Join-Path $d '.codex/hooks/session_start.ps1'))) { $d=$d.Parent }; if ($null -eq $d) { exit 0 }; & (Join-Path $d '.codex/hooks/session_start.ps1')\"",
+            "timeout": 15,
+            "statusMessage": "Loading repository context"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|shell_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"$d=(Get-Location); while ($null -ne $d -and -not (Test-Path (Join-Path $d '.codex/hooks/pre_tool_use_policy.ps1'))) { $d=$d.Parent }; if ($null -eq $d) { exit 0 }; & (Join-Path $d '.codex/hooks/pre_tool_use_policy.ps1')\"",
+            "timeout": 15,
+            "statusMessage": "Checking shell command"
+          }
+        ]
+      },
+      {
+        "matcher": "apply_patch|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"$d=(Get-Location); while ($null -ne $d -and -not (Test-Path (Join-Path $d '.codex/hooks/pre_edit_policy.ps1'))) { $d=$d.Parent }; if ($null -eq $d) { exit 0 }; & (Join-Path $d '.codex/hooks/pre_edit_policy.ps1')\"",
+            "timeout": 15,
+            "statusMessage": "Checking edit target"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "Bash|shell_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"$d=(Get-Location); while ($null -ne $d -and -not (Test-Path (Join-Path $d '.codex/hooks/permission_request.ps1'))) { $d=$d.Parent }; if ($null -eq $d) { exit 0 }; & (Join-Path $d '.codex/hooks/permission_request.ps1')\"",
+            "timeout": 15,
+            "statusMessage": "Reviewing approval request"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|shell_command|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"$d=(Get-Location); while ($null -ne $d -and -not (Test-Path (Join-Path $d '.codex/hooks/post_tool_use_review.ps1'))) { $d=$d.Parent }; if ($null -eq $d) { exit 0 }; & (Join-Path $d '.codex/hooks/post_tool_use_review.ps1')\"",
+            "timeout": 15,
+            "statusMessage": "Reviewing tool result"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"$d=(Get-Location); while ($null -ne $d -and -not (Test-Path (Join-Path $d '.codex/hooks/stop_summary.ps1'))) { $d=$d.Parent }; if ($null -eq $d) { exit 0 }; & (Join-Path $d '.codex/hooks/stop_summary.ps1')\"",
+            "timeout": 15,
+            "statusMessage": "Checking completion summary"
+          }
+        ]
+      }
+    ]
+  }
+}
+  </script>
+
+  <script type="text/plain" id="c-hook-session">
+$ErrorActionPreference = "Stop"
+
+$stdin = [Console]::In.ReadToEnd()
+if ([string]::IsNullOrWhiteSpace($stdin)) {
+  return
+}
+
+try {
+  $event = $stdin | ConvertFrom-Json
+} catch {
+  Write-Output "Codex repo context: AGENTS.md, .agents/skills, .codex/hooks, and .codex/rules are available in this workspace."
+  return
+}
+
+$cwd = if ($event.cwd) { $event.cwd } else { (Get-Location).Path }
+$message = "Workspace context is active for $cwd. Prefer AGENTS.md for stable rules, skills for task workflows, hooks for deterministic checks, and rules for command approvals."
+
+$output = @{
+  hookSpecificOutput = @{
+    hookEventName = "SessionStart"
+    additionalContext = $message
+  }
+}
+
+$output | ConvertTo-Json -Depth 5
+  </script>
+
+  <script type="text/plain" id="c-hook-pre-tool">
+$ErrorActionPreference = "Stop"
+
+$stdin = [Console]::In.ReadToEnd()
+if ([string]::IsNullOrWhiteSpace($stdin)) {
+  return
+}
+
+try {
+  $event = $stdin | ConvertFrom-Json
+} catch {
+  return
+}
+
+$command = ""
+if ($event.tool_input -and $event.tool_input.command) {
+  $command = [string]$event.tool_input.command
+}
+
+$dangerous = @(
+  "git reset --hard",
+  "Remove-Item -Recurse",
+  "rm -rf",
+  "del /s",
+  "format ",
+  "Set-ExecutionPolicy"
+)
+
+foreach ($pattern in $dangerous) {
+  if ($command -like "*$pattern*") {
+    @{
+      systemMessage = "High-risk command detected: '$pattern'. Confirm intent, create a backup when needed, and prefer a narrower command."
+    } | ConvertTo-Json -Depth 3
+    return
+  }
+}
+  </script>
+
+  <script type="text/plain" id="c-hook-pre-edit">
+$ErrorActionPreference = "Stop"
+
+$stdin = [Console]::In.ReadToEnd()
+if ([string]::IsNullOrWhiteSpace($stdin)) {
+  return
+}
+
+try {
+  $event = $stdin | ConvertFrom-Json
+} catch {
+  return
+}
+
+$raw = $event.tool_input | ConvertTo-Json -Depth 20 -Compress
+$sensitivePaths = @(
+  ".env",
+  "secrets",
+  "private-key",
+  "credentials"
+)
+
+foreach ($path in $sensitivePaths) {
+  if ($raw -like "*$path*") {
+    @{
+      systemMessage = "Possible sensitive edit target detected: '$path'. Keep secrets out of repo files and use placeholders in examples."
+    } | ConvertTo-Json -Depth 3
+    return
+  }
+}
+  </script>
+
+  <script type="text/plain" id="c-hook-permission">
+$ErrorActionPreference = "Stop"
+
+$stdin = [Console]::In.ReadToEnd()
+if ([string]::IsNullOrWhiteSpace($stdin)) {
+  return
+}
+
+try {
+  $event = $stdin | ConvertFrom-Json
+} catch {
+  return
+}
+
+$command = ""
+if ($event.tool_input -and $event.tool_input.command) {
+  $command = [string]$event.tool_input.command
+}
+
+if ($command -match "npm install|bun add|pnpm add|pip install") {
+  @{
+    systemMessage = "Dependency installation changes machine or repo state. Mention the package name, reason, and whether lockfiles will change before approval."
+  } | ConvertTo-Json -Depth 3
+  return
+}
+
+if ($command -match "gh pr merge|git push --force") {
+  @{
+    systemMessage = "Remote-changing command requested. Verify branch, target remote, and uncommitted work before approval."
+  } | ConvertTo-Json -Depth 3
+}
+  </script>
+
+  <script type="text/plain" id="c-hook-post">
+$ErrorActionPreference = "Stop"
+
+$stdin = [Console]::In.ReadToEnd()
+if ([string]::IsNullOrWhiteSpace($stdin)) {
+  return
+}
+
+try {
+  $event = $stdin | ConvertFrom-Json
+} catch {
+  return
+}
+
+$raw = $event | ConvertTo-Json -Depth 20 -Compress
+
+if ($raw -match "Permission denied|Access is denied|Unauthorized|Forbidden") {
+  @{
+    systemMessage = "Tool output suggests an auth or permission failure. Do not infer success from partial output; re-check the exact failing command."
+  } | ConvertTo-Json -Depth 3
+  return
+}
+
+if ($raw -match "Merge conflict|CONFLICT") {
+  @{
+    systemMessage = "Merge conflict detected. Preserve local edits and inspect conflicted files before resolving."
+  } | ConvertTo-Json -Depth 3
+}
+  </script>
+
+  <script type="text/plain" id="c-hook-stop">
+$ErrorActionPreference = "Stop"
+
+$stdin = [Console]::In.ReadToEnd()
+if ([string]::IsNullOrWhiteSpace($stdin)) {
+  return
+}
+
+try {
+  $event = $stdin | ConvertFrom-Json
+} catch {
+  return
+}
+
+if ($event.cwd) {
+  @{
+    systemMessage = "Before final response, mention changed files and verification status for work done in $($event.cwd)."
+  } | ConvertTo-Json -Depth 3
+}
+  </script>
+
+  <script type="text/plain" id="c-rules">
+# Codex command approval examples for this repository.
+# Rules are evaluated by command prefix. The most restrictive matching rule wins.
+
+prefix_rule(
+    pattern = ["git", ["status", "diff", "log", "show", "branch"]],
+    decision = "allow",
+    justification = "Read-only git inspection is safe and useful.",
+    match = [
+        "git status",
+        "git diff -- AGENTS.md",
+        "git log --oneline -5",
+        "git show HEAD",
+        "git branch -vv",
+    ],
+    not_match = [
+        "git reset --hard",
+        "git push",
+    ],
+)
+
+prefix_rule(
+    pattern = ["gh", "pr", "view"],
+    decision = "prompt",
+    justification = "PR reads can touch network and account state, so ask before running outside the sandbox.",
+    match = [
+        "gh pr view 12",
+        "gh pr view --json title,body,comments",
+    ],
+)
+
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "forbidden",
+    justification = "Create a backup branch and ask the user before destructive branch realignment.",
+    match = [
+        "git reset --hard",
+        "git reset --hard origin/main",
+    ],
+)
+
+prefix_rule(
+    pattern = ["Remove-Item", "-Recurse"],
+    decision = "forbidden",
+    justification = "Use a narrow, reviewed delete command and verify the resolved path first.",
+    match = [
+        "Remove-Item -Recurse .\\build",
+    ],
+)
+  </script>
+
+  <script type="text/plain" id="c-skill-tutor">
+---
+name: codex-interactive-tutor
+description: Use when teaching, learning, onboarding, explaining, or practicing this repository's Codex configuration, including AGENTS.md, skills, subagents, hooks, rules, and the HTML structure viewer.
+---
+
+# Codex Interactive Tutor
+
+Use this skill to turn this repository into an interactive Codex lesson.
+
+## Teaching Contract
+
+- Use repository-relative paths only.
+- Teach in Chinese by default.
+- Ask one learning question or exercise at a time.
+- Keep each explanation short, then ask the learner to inspect or reason about a concrete file.
+- Read the relevant file before explaining it; do not rely on memory.
+- Do not start subagents unless the learner explicitly asks for a live subagent demo.
+
+## Lesson Flow
+
+Start with `docs/learning-path.md`. Follow its lesson order unless the learner asks for a specific topic:
+
+1. Map: `README.md` and `docs/codex-structure.html`.
+2. Instructions: `AGENTS.md` and nested `AGENTS.override.md` examples.
+3. Skills: `.agents/skills/*/SKILL.md`.
+4. Subagents: `docs/subagents.md` and `.codex/agents/*.toml`.
+5. Hooks: `.codex/hooks.json` and `.codex/hooks/*.ps1`.
+6. Rules: `.codex/rules/default.rules`.
+7. Practice: one small modification and one verification command.
+
+## Recommended Opening
+
+Say:
+
+```text
+我们先把这个仓库当成一个 Codex 配置沙盘。第一步我会只看相对路径，帮你画出 AGENTS、skills、subagents、hooks、rules 的分工。然后每一步我给你一个小练习，你回答后我再带你进入下一层。
+```
+
+Then read `README.md` and `docs/learning-path.md`, summarize the map, and ask which lesson to start with. Recommend Lesson 0.
+
+## Explanation Pattern
+
+For each lesson, use this shape:
+
+- `本课目标`: one sentence.
+- `关键文件`: relative paths only.
+- `它何时加载`: session start, skill trigger, explicit subagent request, lifecycle event, or startup rules scan.
+- `常见误区`: one concrete trap.
+- `小练习`: one short task for the learner.
+
+## Boundaries
+
+- `AGENTS.md` is for stable always-on guidance.
+- Skills are for reusable task workflows that should load only when relevant.
+- Custom agents in `.codex/agents/*.toml` are for explicit subagent delegation, not general workflow instructions.
+- Hooks are deterministic scripts and usually require trust before running.
+- Rules control which commands can run outside the sandbox.
+  </script>
+
+  <script type="text/plain" id="c-skill-tutor-script">
+$ErrorActionPreference = "Stop"
+
+$paths = @(
+  "AGENTS.md",
+  "README.md",
+  "docs/learning-path.md",
+  "docs/subagents.md",
+  "docs/codex-structure.html",
+  ".agents/skills",
+  ".codex/agents",
+  ".codex/hooks.json",
+  ".codex/hooks",
+  ".codex/rules/default.rules"
+)
+
+foreach ($path in $paths) {
+  if (Test-Path $path) {
+    Write-Output $path
+  }
+}
+  </script>
+
+  <script type="text/plain" id="c-skill-config">
+---
+name: codex-config-review
+description: Use when reviewing or changing Codex repository configuration such as AGENTS.md, .codex/hooks.json, .codex/rules/*.rules, or .agents/skills. Do not use for normal application code reviews.
+---
+
+# Codex Config Review
+
+Use this workflow to review repository-level Codex behavior before changing or publishing it.
+
+## Checklist
+
+1. Identify which layer is affected: instruction loading, skill discovery, hook execution, or command approval.
+2. Check whether the change is repo-local or user/global. Repo-local `.codex` config requires trust before loading.
+3. Keep `AGENTS.md` short and stable. Move task-specific detail into a skill.
+4. Verify hooks are deterministic, tolerate malformed JSON, and never require secrets.
+5. Verify rules use narrow prefixes and include `match` / `not_match` examples.
+6. Summarize the behavioral impact in plain language.
+
+## Output Format
+
+Return:
+
+- `Scope`: affected files and runtime layer.
+- `Behavior`: what Codex will do differently.
+- `Risk`: anything requiring trust, approval, or restart.
+- `Verification`: commands or manual checks performed.
+  </script>
+
+  <script type="text/plain" id="c-skill-config-ref">
+# Codex Config Review Reference
+
+Use this quick reference while reviewing config changes.
+
+## AGENTS.md
+
+- Stable, repo-wide instructions only.
+- Keep secrets and customer data out.
+- Prefer short, direct rules over long policy prose.
+
+## Skills
+
+- `SKILL.md` requires frontmatter with `name` and `description`.
+- Description should say exactly when the skill should trigger.
+- Put scripts and templates beside the skill so the workflow is reproducible.
+
+## Hooks
+
+- Hook scripts receive JSON on stdin.
+- Scripts should exit cleanly if stdin is empty or malformed.
+- Project hooks load only when the `.codex` layer is trusted.
+
+## Rules
+
+- Prefer exact command prefixes.
+- Use `prompt` for network, install, or remote-changing commands.
+- Use `forbidden` for destructive commands unless a safer workflow exists.
+  </script>
+
+  <script type="text/plain" id="c-skill-config-script">
+$ErrorActionPreference = "Stop"
+
+$required = @(
+  "AGENTS.md",
+  ".agents/skills/codex-config-review/SKILL.md",
+  ".codex/hooks.json",
+  ".codex/rules/default.rules"
+)
+
+$missing = @()
+foreach ($path in $required) {
+  if (-not (Test-Path $path)) {
+    $missing += $path
+  }
+}
+
+if ($missing.Count -gt 0) {
+  Write-Error ("Missing required files: " + ($missing -join ", "))
+}
+
+Get-Content ".codex/hooks.json" -Raw | ConvertFrom-Json | Out-Null
+Write-Output "Codex layout looks complete."
+  </script>
+
+  <script type="text/plain" id="c-skill-pr">
+---
+name: pr-review-brief
+description: Use when asked to prepare a concise pull request review brief from local changes. Focus on risks, changed files, tests, and reviewer notes. Do not use for creating marketing copy or release notes.
+---
+
+# PR Review Brief
+
+Use this skill when a reviewer needs fast orientation.
+
+## Workflow
+
+1. Run `git status --short` and identify modified files.
+2. Inspect the diff before summarizing.
+3. Lead with bugs, regressions, and missing tests.
+4. Keep the summary short enough to paste into a PR comment.
+5. Mention any command that could not be run.
+
+## Review Brief Shape
+
+- `Changed`: the files and behavior touched.
+- `Findings`: ordered by severity, with file references.
+- `Tests`: what was run and what remains unverified.
+- `Reviewer note`: context the next reviewer should know.
+  </script>
+
+  <script type="text/plain" id="c-skill-pr-script">
+$ErrorActionPreference = "Stop"
+
+git status --short
+git diff --name-only
+  </script>
+
+  <script type="text/plain" id="c-skill-release">
+---
+name: release-note-writer
+description: Use when converting merged changes into a short internal release note. Include user-visible impact, operational notes, and rollback guidance. Do not use for deep code review.
+---
+
+# Release Note Writer
+
+Turn implementation details into a brief internal release note.
+
+## Inputs To Gather
+
+- What changed.
+- Who is affected.
+- How to verify it in the product.
+- Any rollback or config toggle.
+
+## Output Format
+
+Use `templates/release-note.md` and keep the final note direct.
+  </script>
+
+  <script type="text/plain" id="c-skill-release-template">
+# Release Note
+
+## Summary
+
+One sentence describing the user-visible change.
+
+## Impact
+
+- Affected users:
+- Affected flows:
+- Operational notes:
+
+## Verification
+
+- Checked:
+- Not checked:
+
+## Rollback
+
+How to disable or revert the change if needed.
+  </script>
+
+  <script type="text/plain" id="c-doc-learning">
+# Codex Context Learning Path
+
+这份学习路线用于配合 `.agents/skills/codex-interactive-tutor/SKILL.md`。学习者可以直接让 Codex 读取这份文档，并按步骤带自己练习。
+
+## Lesson 0: 先看地图
+
+目标：知道这个仓库有哪些 Codex 配置层。
+
+要看的文件：
+
+- `README.md`
+- `docs/codex-structure.html`
+
+练习：
+
+```text
+请用相对路径列出这个仓库里和 Codex 配置有关的文件，并按 AGENTS、skills、subagents、hooks、rules 分类。
+```
+
+## Lesson 1: AGENTS.md
+
+目标：理解什么内容适合常驻上下文。
+
+要看的文件：
+
+- `AGENTS.md`
+- `src/AGENTS.override.md`
+- `services/payments/AGENTS.override.md`
+
+练习：
+
+```text
+请说明根目录 AGENTS.md 和 services/payments/AGENTS.override.md 的区别，并举例说明什么时候应该写 override。
+```
+
+## Lesson 2: Skills
+
+目标：理解按需加载的工作流。
+
+要看的文件：
+
+- `.agents/skills/codex-interactive-tutor/SKILL.md`
+- `.agents/skills/codex-config-review/SKILL.md`
+- `.agents/skills/pr-review-brief/SKILL.md`
+- `.agents/skills/release-note-writer/SKILL.md`
+
+练习：
+
+```text
+请判断这四个 skill 分别适合什么用户请求触发，并指出哪个不应该放进 AGENTS.md。
+```
+
+## Lesson 3: Subagents
+
+目标：理解并行代理和 custom agents 的边界。
+
+要看的文件：
+
+- `docs/subagents.md`
+- `.codex/agents/pr-explorer.toml`
+- `.codex/agents/reviewer.toml`
+- `.codex/agents/docs-researcher.toml`
+- `.codex/agents/ui-fixer.toml`
+
+练习：
+
+```text
+请设计一个 prompt，让 Codex 用 pr_explorer、reviewer、docs_researcher 分工审查一个 PR，但不要真的启动 subagent。
+```
+
+## Lesson 4: Hooks
+
+目标：理解生命周期脚本、信任和确定性检查。
+
+要看的文件：
+
+- `.codex/hooks.json`
+- `.codex/hooks/session_start.ps1`
+- `.codex/hooks/pre_tool_use_policy.ps1`
+- `.codex/hooks/pre_edit_policy.ps1`
+- `.codex/hooks/permission_request.ps1`
+- `.codex/hooks/post_tool_use_review.ps1`
+- `.codex/hooks/stop_summary.ps1`
+
+练习：
+
+```text
+请解释 PreToolUse、PermissionRequest、PostToolUse、Stop 分别适合拦截什么问题。
+```
+
+## Lesson 5: Rules
+
+目标：理解命令审批规则和 match / not_match。
+
+要看的文件：
+
+- `.codex/rules/default.rules`
+
+练习：
+
+```text
+请解释 default.rules 里 allow、prompt、forbidden 三种 decision 的差异，并为 git push 设计一个 prompt 规则。
+```
+
+## Lesson 6: 改造练习
+
+目标：把学习变成一次小改动。
+
+任选一个任务：
+
+- 新增一个只用于数据库迁移评审的 skill。
+- 新增一个只读的 `migration_reviewer` custom agent。
+- 新增一条阻止直接运行 `npm publish` 的 rule。
+- 新增一个 hook，在用户 prompt 里出现 `sk-` 时提醒不要粘贴 API key。
+
+要求：
+
+- 全程使用相对路径。
+- 修改后运行 `.agents/skills/codex-config-review/scripts/validate_codex_layout.ps1`。
+- 最后说明改动影响的是 instruction、skill、subagent、hook 还是 rule。
+  </script>
+
+  <script type="text/plain" id="c-doc-subagents">
+# Subagents In This Repository
+
+Codex can run subagent workflows by spawning specialized agents in parallel, collecting their results, and returning one consolidated response. This is useful when a task has independent parts, such as codebase exploration, documentation verification, review, and implementation.
+
+## Important Boundary
+
+Codex only spawns subagents when the user explicitly asks for them. Subagent runs cost more tokens and can create coordination overhead, so this repository treats them as an opt-in workflow.
+
+## Built-In Agent Types
+
+- `default`: general-purpose fallback agent.
+- `explorer`: read-heavy codebase exploration.
+- `worker`: execution-focused implementation or fixes.
+
+## Project Custom Agents
+
+Custom agents live in `.codex/agents/*.toml`. Each file defines one agent and must include:
+
+- `name`
+- `description`
+- `developer_instructions`
+
+Optional fields include `nickname_candidates`, `model`, `model_reasoning_effort`, `sandbox_mode`, MCP server settings, and skill configuration.
+
+## Included Agents
+
+- `.codex/agents/pr-explorer.toml`: read-only code path mapper.
+- `.codex/agents/reviewer.toml`: correctness, security, regression, and test-risk reviewer.
+- `.codex/agents/docs-researcher.toml`: official-documentation verifier.
+- `.codex/agents/ui-fixer.toml`: targeted implementation worker after the issue is understood.
+
+## Example Prompt
+
+```text
+Review this branch against main. Have pr_explorer map affected code paths, reviewer find real risks, and docs_researcher verify any OpenAI or framework APIs the patch relies on. Wait for all results and summarize blockers first.
+```
+
+## Coordination Rules
+
+- Split only independent work.
+- Give each worker a clear file or module ownership boundary.
+- Keep urgent blocking work in the parent thread.
+- Close completed subagent threads when results have been integrated.
+  </script>
+
+  <script type="text/plain" id="c-doc-html">
+This is the current HTML file. It embeds the repository tree, file metadata, and file content in text/plain script blocks so it can be opened directly without a server.
+  </script>
+
+  <script type="text/plain" id="c-src-agents">
+# src/AGENTS.override.md
+
+## Source Code Rules
+
+- Keep examples small and dependency-free.
+- Prefer explicit names over clever abstractions.
+- When changing source files, add the smallest useful verification command to the final note.
+
+This file demonstrates a nested override. When Codex starts in `src/`, this guidance replaces the nearest broader `AGENTS.md` at the same discovery level.
+  </script>
+
+  <script type="text/plain" id="c-src-example">
+export function describeCodexAsset(kind: string): string {
+  const labels: Record<string, string> = {
+    agents: "Persistent repository instructions",
+    skills: "Task-specific reusable workflows",
+    hooks: "Deterministic lifecycle scripts",
+    rules: "Command approval policies",
+  };
+
+  return labels[kind] ?? "Unknown Codex asset";
+}
+  </script>
+
+  <script type="text/plain" id="c-payments-agents">
+# services/payments/AGENTS.override.md
+
+## Payments Service Rules
+
+- Treat payment examples as high-risk, even when data is fake.
+- Do not rotate keys, change billing logic, or run migration commands without explicit approval.
+- Prefer read-only inspection commands before any edit.
+
+This override is intentionally stricter than the root `AGENTS.md`.
+  </script>
+
+  <script type="text/plain" id="c-payments-readme">
+# Payments Service Example
+
+This folder exists to show how a subdirectory can carry stricter agent instructions with `AGENTS.override.md`.
+
+In a real repository, put service-specific build, test, deployment, and safety notes here.
+  </script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"$d=(Get-Location); while ($null -ne $d -and -not (Test-Path (Join-Path $d '.codex/hooks/session_start.ps1'))) { $d=$d.Parent }; if ($null -eq $d) { exit 0 }; & (Join-Path $d '.codex/hooks/session_start.ps1')\"",
+            "timeout": 15,
+            "statusMessage": "Loading repository context"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|shell_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"$d=(Get-Location); while ($null -ne $d -and -not (Test-Path (Join-Path $d '.codex/hooks/pre_tool_use_policy.ps1'))) { $d=$d.Parent }; if ($null -eq $d) { exit 0 }; & (Join-Path $d '.codex/hooks/pre_tool_use_policy.ps1')\"",
+            "timeout": 15,
+            "statusMessage": "Checking shell command"
+          }
+        ]
+      },
+      {
+        "matcher": "apply_patch|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"$d=(Get-Location); while ($null -ne $d -and -not (Test-Path (Join-Path $d '.codex/hooks/pre_edit_policy.ps1'))) { $d=$d.Parent }; if ($null -eq $d) { exit 0 }; & (Join-Path $d '.codex/hooks/pre_edit_policy.ps1')\"",
+            "timeout": 15,
+            "statusMessage": "Checking edit target"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "Bash|shell_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"$d=(Get-Location); while ($null -ne $d -and -not (Test-Path (Join-Path $d '.codex/hooks/permission_request.ps1'))) { $d=$d.Parent }; if ($null -eq $d) { exit 0 }; & (Join-Path $d '.codex/hooks/permission_request.ps1')\"",
+            "timeout": 15,
+            "statusMessage": "Reviewing approval request"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|shell_command|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"$d=(Get-Location); while ($null -ne $d -and -not (Test-Path (Join-Path $d '.codex/hooks/post_tool_use_review.ps1'))) { $d=$d.Parent }; if ($null -eq $d) { exit 0 }; & (Join-Path $d '.codex/hooks/post_tool_use_review.ps1')\"",
+            "timeout": 15,
+            "statusMessage": "Reviewing tool result"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"$d=(Get-Location); while ($null -ne $d -and -not (Test-Path (Join-Path $d '.codex/hooks/stop_summary.ps1'))) { $d=$d.Parent }; if ($null -eq $d) { exit 0 }; & (Join-Path $d '.codex/hooks/stop_summary.ps1')\"",
+            "timeout": 15,
+            "statusMessage": "Checking completion summary"
+          }
+        ]
+      }
+    ]
+  }
+}
