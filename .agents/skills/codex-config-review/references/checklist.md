@@ -1,27 +1,27 @@
-# Codex Config Review Reference
+# Codex 配置评审参考
 
-Use this quick reference while reviewing config changes.
+评审配置改动时使用这份快速参考。
 
 ## AGENTS.md
 
-- Stable, repo-wide instructions only.
-- Keep secrets and customer data out.
-- Prefer short, direct rules over long policy prose.
+- 只放稳定、全仓库适用的指令。
+- 不要放密钥或客户数据。
+- 优先写短而直接的规则，不写长篇政策说明。
 
-## Skills
+## 技能
 
-- `SKILL.md` requires frontmatter with `name` and `description`.
-- Description should say exactly when the skill should trigger.
-- Put scripts and templates beside the skill so the workflow is reproducible.
+- `SKILL.md` 需要头部元数据，并包含 `name` 和 `description`。
+- `description` 要准确说明什么时候触发该技能。
+- 脚本和模板应放在技能目录旁边，让工作流可复现。
 
-## Hooks
+## 钩子
 
-- Hook scripts receive JSON on stdin.
-- Scripts should exit cleanly if stdin is empty or malformed.
-- Project hooks load only when the `.codex` layer is trusted.
+- 钩子脚本通过标准输入接收 JSON。
+- 标准输入为空或格式错误时，脚本也应安全退出。
+- 项目级钩子通常只有在 `.codex` 层被信任后才会加载。
 
-## Rules
+## 规则
 
-- Prefer exact command prefixes.
-- Use `prompt` for network, install, or remote-changing commands.
-- Use `forbidden` for destructive commands unless a safer workflow exists.
+- 优先使用精确的命令前缀。
+- 网络、安装依赖、修改远端状态的命令使用 `prompt`。
+- 破坏性命令使用 `forbidden`，除非已经设计了更安全的流程。

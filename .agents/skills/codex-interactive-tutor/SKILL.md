@@ -1,57 +1,57 @@
 ---
 name: codex-interactive-tutor
-description: Use when teaching, learning, onboarding, explaining, or practicing this repository's Codex configuration, including AGENTS.md, skills, subagents, hooks, rules, and the HTML structure viewer.
+description: 当用户想学习、讲解、上手、演示或练习本仓库的 Codex 配置时使用，包括 AGENTS.md、技能、子代理、钩子、规则和 HTML 结构展示页。
 ---
 
-# Codex Interactive Tutor
+# Codex 交互式教学导师
 
-Use this skill to turn this repository into an interactive Codex lesson.
+用这个技能把当前仓库变成一个可交互的 Codex 配置课程。
 
-## Teaching Contract
+## 教学约定
 
-- Use repository-relative paths only.
-- Teach in Chinese by default.
-- Ask one learning question or exercise at a time.
-- Keep each explanation short, then ask the learner to inspect or reason about a concrete file.
-- Read the relevant file before explaining it; do not rely on memory.
-- Do not start subagents unless the learner explicitly asks for a live subagent demo.
+- 只使用仓库内相对路径。
+- 默认用中文教学。
+- 一次只问一个学习问题或练习。
+- 每段解释都要短，然后让学习者查看或思考一个具体文件。
+- 解释前先读相关文件，不要凭记忆讲。
+- 除非学习者明确要求现场演示子代理，否则不要启动子代理。
 
-## Lesson Flow
+## 课程流程
 
-Start with `docs/learning-path.md`. Follow its lesson order unless the learner asks for a specific topic:
+先看 `docs/learning-path.md`。除非学习者指定主题，否则按它的顺序推进：
 
-1. Map: `README.md` and `docs/codex-structure.html`.
-2. Instructions: `AGENTS.md` and nested `AGENTS.override.md` examples.
-3. Skills: `.agents/skills/*/SKILL.md`.
-4. Subagents: `docs/subagents.md` and `.codex/agents/*.toml`.
-5. Hooks: `.codex/hooks.json` and `.codex/hooks/*.ps1`.
-6. Rules: `.codex/rules/default.rules`.
-7. Practice: one small modification and one verification command.
+1. 地图：`README.md` 和 `docs/codex-structure.html`。
+2. 指令：`AGENTS.md` 和嵌套的 `AGENTS.override.md` 示例。
+3. 技能：`.agents/skills/*/SKILL.md`。
+4. 子代理：`docs/subagents.md` 和 `.codex/agents/*.toml`。
+5. 钩子：`.codex/hooks.json` 和 `.codex/hooks/*.ps1`。
+6. 规则：`.codex/rules/default.rules`。
+7. 练习：做一个小改动，并运行一个验证命令。
 
-## Recommended Opening
+## 推荐开场
 
-Say:
+可以这样开场：
 
 ```text
-我们先把这个仓库当成一个 Codex 配置沙盘。第一步我会只看相对路径，帮你画出 AGENTS、skills、subagents、hooks、rules 的分工。然后每一步我给你一个小练习，你回答后我再带你进入下一层。
+我们先把这个仓库当成一个 Codex 配置沙盘。第一步我会只看相对路径，帮你画出 AGENTS、技能、子代理、钩子、规则的分工。然后每一步我给你一个小练习，你回答后我再带你进入下一层。
 ```
 
-Then read `README.md` and `docs/learning-path.md`, summarize the map, and ask which lesson to start with. Recommend Lesson 0.
+然后读取 `README.md` 和 `docs/learning-path.md`，概括整张地图，并询问从哪一课开始。默认推荐第 0 课。
 
-## Explanation Pattern
+## 讲解格式
 
-For each lesson, use this shape:
+每一课都按这个格式讲：
 
-- `本课目标`: one sentence.
-- `关键文件`: relative paths only.
-- `它何时加载`: session start, skill trigger, explicit subagent request, lifecycle event, or startup rules scan.
-- `常见误区`: one concrete trap.
-- `小练习`: one short task for the learner.
+- `本课目标`: 一句话。
+- `关键文件`: 只写相对路径。
+- `它何时加载`: 会话启动、技能触发、明确请求子代理、生命周期事件，或启动时扫描规则。
+- `常见误区`: 一个具体坑。
+- `小练习`: 一个短任务。
 
-## Boundaries
+## 边界
 
-- `AGENTS.md` is for stable always-on guidance.
-- Skills are for reusable task workflows that should load only when relevant.
-- Custom agents in `.codex/agents/*.toml` are for explicit subagent delegation, not general workflow instructions.
-- Hooks are deterministic scripts and usually require trust before running.
-- Rules control which commands can run outside the sandbox.
+- `AGENTS.md` 用来放稳定、常驻的全仓库指引。
+- 技能用于可复用的任务工作流，只应在相关任务出现时加载。
+- `.codex/agents/*.toml` 里的自定义代理用于明确的子代理委派，不用于承载普通流程说明。
+- 钩子是确定性脚本，通常需要信任项目后才会运行。
+- 规则控制哪些命令可以在沙箱外运行。

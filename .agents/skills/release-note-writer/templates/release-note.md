@@ -1,20 +1,20 @@
-# Release Note
+# 发布说明
 
-## Summary
+## 摘要
 
-One sentence describing the user-visible change.
+用一句话说明用户能感知到的变化。
 
-## Impact
+## 影响
 
-- Affected users:
-- Affected flows:
-- Operational notes:
+- 受影响用户：
+- 受影响流程：
+- 运维注意事项：
 
-## Verification
+## 验证
 
-- Checked:
-- Not checked:
+- 已检查：
+- 未检查：
 
-## Rollback
+## 回滚
 
-How to disable or revert the change if needed.
+如果需要，如何禁用或回退这次改动。

@@ -1,26 +1,26 @@
 ---
 name: codex-config-review
-description: Use when reviewing or changing Codex repository configuration such as AGENTS.md, .codex/hooks.json, .codex/rules/*.rules, or .agents/skills. Do not use for normal application code reviews.
+description: 当用户要评审或修改 Codex 仓库配置时使用，例如 AGENTS.md、.codex/hooks.json、.codex/rules/*.rules 或 .agents/skills；不要用于普通业务代码评审。
 ---
 
-# Codex Config Review
+# Codex 配置评审
 
-Use this workflow to review repository-level Codex behavior before changing or publishing it.
+在修改或发布仓库级 Codex 行为前，使用这个流程做配置评审。
 
-## Checklist
+## 检查清单
 
-1. Identify which layer is affected: instruction loading, skill discovery, hook execution, or command approval.
-2. Check whether the change is repo-local or user/global. Repo-local `.codex` config requires trust before loading.
-3. Keep `AGENTS.md` short and stable. Move task-specific detail into a skill.
-4. Verify hooks are deterministic, tolerate malformed JSON, and never require secrets.
-5. Verify rules use narrow prefixes and include `match` / `not_match` examples.
-6. Summarize the behavioral impact in plain language.
+1. 判断影响哪一层：指令加载、技能发现、钩子执行，还是命令审批。
+2. 判断改动是仓库级还是用户/全局级。仓库级 `.codex` 配置通常需要信任后才会加载。
+3. 保持 `AGENTS.md` 简短稳定；任务专项细节放进技能。
+4. 确认钩子是确定性的，能处理异常 JSON，并且不需要任何密钥。
+5. 确认规则使用窄命令前缀，并包含 `match` / `not_match` 示例。
+6. 用普通人能看懂的话总结行为影响。
 
-## Output Format
+## 输出格式
 
-Return:
+返回：
 
-- `Scope`: affected files and runtime layer.
-- `Behavior`: what Codex will do differently.
-- `Risk`: anything requiring trust, approval, or restart.
-- `Verification`: commands or manual checks performed.
+- `范围`: 受影响的文件和运行时层级。
+- `行为`: Codex 会出现什么不同。
+- `风险`: 是否需要信任、审批或重启。
+- `验证`: 已执行的命令或人工检查。

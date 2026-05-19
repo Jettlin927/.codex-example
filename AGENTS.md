@@ -2,7 +2,7 @@
 
 ## 项目身份
 
-这是一个 Codex 上下文示例仓库，用于演示如何把仓库级说明、技能、subagents、hooks 和 rules 组织成一个可交互学习的团队模板。
+这是一个 Codex 上下文示例仓库，用于演示如何把仓库级说明、技能、subagent、hook 和 rule 组织成一个可交互学习的团队模板。
 
 林家涛在星陀智能产品研发部工作；这个事实只用于说明模板作者背景，不要把个人机器路径或个人账号写进可复制的仓库说明里。
 
@@ -27,7 +27,7 @@
 - `AGENTS.md`: 每次会话都会进入上下文，放少量稳定、全仓库适用的约定。
 - `AGENTS.override.md`: 放在子目录里，用于替换更上层的 `AGENTS.md` 规则。
 - `.agents/skills/*/SKILL.md`: 任务匹配时才加载，用于专项流程。
-- `.codex/agents/*.toml`: 项目级 custom agents，只有用户明确要求并行代理或指定 agent 时才使用。
+- `.codex/agents/*.toml`: 项目级自定义代理，只有用户明确要求并行代理或指定代理时才使用。
 - `.codex/hooks.json`: 声明生命周期事件和要执行的脚本。
 - `.codex/rules/default.rules`: 声明命令前缀审批规则。
 
@@ -39,22 +39,22 @@
 
 1. 先用 `README.md` 和 `docs/learning-path.md` 说明学习路线。
 2. 再解释 `AGENTS.md` 为什么适合放稳定、少量、全仓库的规则。
-3. 接着讲 `.agents/skills/`，强调 skills 是按需加载的工作流。
-4. 然后讲 `.codex/agents/` 和 `docs/subagents.md`，强调 subagents 只在用户明确要求并行代理时使用。
-5. 再讲 `.codex/hooks.json` 与 `.codex/hooks/`，强调 hooks 是确定性脚本和信任边界。
+3. 接着讲 `.agents/skills/`，强调技能是按需加载的工作流。
+4. 然后讲 `.codex/agents/` 和 `docs/subagents.md`，强调子代理只在用户明确要求并行代理时使用。
+5. 再讲 `.codex/hooks.json` 与 `.codex/hooks/`，强调钩子是确定性脚本和信任边界。
 6. 最后讲 `.codex/rules/default.rules`，强调它控制沙箱外命令审批。
 
-每一步都要让学习者做一个小练习，例如“请让 Codex 找出当前 lesson 对应的文件，并说明它何时加载”。不要一次性倾倒全部概念。
+每一步都要让学习者做一个小练习，例如“请让 Codex 找出当前课程对应的文件，并说明它何时加载”。不要一次性倾倒全部概念。
 
-## Subagent 使用边界
+## 子代理使用边界
 
-- 只有当用户明确要求 subagent、并行代理、多个 agent 分工，或指定某个 custom agent 时才启动子代理。
+- 只有当用户明确要求子代理、并行代理、多个代理分工，或指定某个自定义代理时才启动子代理。
 - 优先把互不冲突的读代码、查文档、验证、局部实现任务拆给不同 agent。
 - 不要把下一步马上依赖的阻塞任务交给子代理后空等；主线程要继续推进不重叠的工作。
 - 给 worker 类 agent 明确文件或模块所有权，避免并行修改同一文件。
 
 ## 提交前检查
 
-- 配置变更后检查 JSON/TOML/Rules 文件是否能被人直接读懂。
-- Hook 脚本必须能在没有输入或输入异常时安全退出。
+- 配置变更后检查 JSON/TOML/rule 文件是否能被人直接读懂。
+- 钩子脚本必须能在没有输入或输入异常时安全退出。
 - 技能描述要明确触发场景，避免过宽导致误触发。

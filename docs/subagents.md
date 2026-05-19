@@ -1,43 +1,43 @@
-# Subagents In This Repository
+# 本仓库里的子代理
 
-Codex can run subagent workflows by spawning specialized agents in parallel, collecting their results, and returning one consolidated response. This is useful when a task has independent parts, such as codebase exploration, documentation verification, review, and implementation.
+Codex 可以并行启动多个专门的子代理，收集它们的结果，再合并成一个答复。当任务可以拆成互不依赖的部分时，这很有用，例如代码路径探索、官方文档核对、代码评审和局部实现。
 
-## Important Boundary
+## 重要边界
 
-Codex only spawns subagents when the user explicitly asks for them. Subagent runs cost more tokens and can create coordination overhead, so this repository treats them as an opt-in workflow.
+只有用户明确要求使用子代理、并行代理或指定某个自定义代理时，Codex 才应该启动子代理。子代理会消耗更多上下文和 token，也会带来协调成本，所以这个仓库把它作为显式开启的工作流。
 
-## Built-In Agent Types
+## 内置代理类型
 
-- `default`: general-purpose fallback agent.
-- `explorer`: read-heavy codebase exploration.
-- `worker`: execution-focused implementation or fixes.
+- `default`: 通用兜底代理。
+- `explorer`: 偏阅读和查证的代码库探索代理。
+- `worker`: 偏执行的实现或修复代理。
 
-## Project Custom Agents
+## 项目级自定义代理
 
-Custom agents live in `.codex/agents/*.toml`. Each file defines one agent and must include:
+自定义代理放在 `.codex/agents/*.toml`。每个文件定义一个代理，并且必须包含：
 
 - `name`
 - `description`
 - `developer_instructions`
 
-Optional fields include `nickname_candidates`, `model`, `model_reasoning_effort`, `sandbox_mode`, MCP server settings, and skill configuration.
+可选字段包括 `nickname_candidates`、`model`、`model_reasoning_effort`、`sandbox_mode`、MCP 服务配置和技能配置。
 
-## Included Agents
+## 已包含的代理
 
-- `.codex/agents/pr-explorer.toml`: read-only code path mapper.
-- `.codex/agents/reviewer.toml`: correctness, security, regression, and test-risk reviewer.
-- `.codex/agents/docs-researcher.toml`: official-documentation verifier.
-- `.codex/agents/ui-fixer.toml`: targeted implementation worker after the issue is understood.
+- `.codex/agents/pr-explorer.toml`: 只读代码路径梳理代理。
+- `.codex/agents/reviewer.toml`: 关注正确性、安全性、回归风险和测试缺口的评审代理。
+- `.codex/agents/docs-researcher.toml`: 官方文档核对代理。
+- `.codex/agents/ui-fixer.toml`: 问题已经明确后，用于小范围 UI 修复的执行代理。
 
-## Example Prompt
+## 示例提示词
 
 ```text
-Review this branch against main. Have pr_explorer map affected code paths, reviewer find real risks, and docs_researcher verify any OpenAI or framework APIs the patch relies on. Wait for all results and summarize blockers first.
+请对比 main 评审当前分支。让 pr_explorer 梳理受影响的代码路径，让 reviewer 查找真实风险，让 docs_researcher 核对补丁依赖的 OpenAI 或框架 API。等所有结果回来后，先总结阻塞问题。
 ```
 
-## Coordination Rules
+## 协作规则
 
-- Split only independent work.
-- Give each worker a clear file or module ownership boundary.
-- Keep urgent blocking work in the parent thread.
-- Close completed subagent threads when results have been integrated.
+- 只拆分互相独立的工作。
+- 给每个执行代理明确文件或模块边界。
+- 立即阻塞下一步的紧急任务留在主线程处理。
+- 子代理结果整合后，及时关闭已经完成的子线程。

@@ -16,4 +16,4 @@ job_max_runtime_seconds = 1800
 web_search = false
 
 [sandbox]
-mode = "workspace-write"
+mode = "unelevated"

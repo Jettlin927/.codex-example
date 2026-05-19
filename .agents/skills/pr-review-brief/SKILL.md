@@ -1,23 +1,23 @@
 ---
 name: pr-review-brief
-description: Use when asked to prepare a concise pull request review brief from local changes. Focus on risks, changed files, tests, and reviewer notes. Do not use for creating marketing copy or release notes.
+description: 当用户要求基于本地改动准备简短 PR 评审说明时使用；聚焦风险、变更文件、测试和给评审人的备注；不要用于营销文案或发布说明。
 ---
 
-# PR Review Brief
+# PR 评审简报
 
-Use this skill when a reviewer needs fast orientation.
+当评审人需要快速了解改动时使用这个技能。
 
-## Workflow
+## 工作流
 
-1. Run `git status --short` and identify modified files.
-2. Inspect the diff before summarizing.
-3. Lead with bugs, regressions, and missing tests.
-4. Keep the summary short enough to paste into a PR comment.
-5. Mention any command that could not be run.
+1. 运行 `git status --short`，确认改动文件。
+2. 先看差异，再总结。
+3. 优先指出 bug、回归风险和缺失测试。
+4. 摘要要短到可以直接粘贴进 PR 评论。
+5. 说明哪些命令没能运行。
 
-## Review Brief Shape
+## 简报格式
 
-- `Changed`: the files and behavior touched.
-- `Findings`: ordered by severity, with file references.
-- `Tests`: what was run and what remains unverified.
-- `Reviewer note`: context the next reviewer should know.
+- `改动`: 涉及的文件和行为。
+- `发现`: 按严重程度排序，并附文件引用。
+- `测试`: 已运行的检查和尚未验证的内容。
+- `评审备注`: 下一个评审人需要知道的背景。

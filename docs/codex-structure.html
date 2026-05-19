@@ -444,7 +444,7 @@
       <span>Codex 上下文仓库</span>
     </div>
     <div class="top-meta">
-      <span>D:\code\example</span>
+      <span>./</span>
       <span id="layerBadge" class="status">项目层</span>
     </div>
   </header>
@@ -495,46 +495,55 @@
 
   <script>
     const files = [
-      { path: "AGENTS.md", id: "c-agents", indent: 0, category: "Instructions", layer: "Project", loads: "Every session in the repository", summary: "Root repository guidance for durable conventions and subagent boundaries." },
-      { path: "README.md", id: "c-readme", indent: 0, category: "Docs", layer: "Project", loads: "Manual reading", summary: "Quick orientation for the template repository." },
+      { path: "AGENTS.md", id: "c-agents", indent: 0, category: "指令", layer: "项目层", loads: "仓库内每次会话", summary: "根级仓库指引，说明长期约定和子代理边界。" },
+      { path: "README.md", id: "c-readme", indent: 0, category: "文档", layer: "项目层", loads: "人工阅读", summary: "这个教学模板仓库的快速入口。" },
       { path: ".codex/", folder: true, indent: 0 },
-      { path: ".codex/config.toml", id: "c-config", indent: 1, category: "Config", layer: "Project .codex", loads: "When project layer is trusted", summary: "Project-local Codex settings for hooks, agents, fallback docs, and sandbox mode." },
+      { path: ".codex/config.toml", id: "c-config", indent: 1, category: "配置", layer: "项目 .codex 层", loads: "项目层被信任后", summary: "仓库内 Codex 设置，包含钩子、代理、备用文档和沙箱模式。" },
       { path: ".codex/agents/", folder: true, indent: 1 },
-      { path: ".codex/agents/pr-explorer.toml", id: "c-agent-pr-explorer", indent: 2, category: "Subagent", layer: "Project custom agent", loads: "When explicitly spawned", summary: "Read-only codebase explorer for gathering evidence before edits." },
-      { path: ".codex/agents/reviewer.toml", id: "c-agent-reviewer", indent: 2, category: "Subagent", layer: "Project custom agent", loads: "When explicitly spawned", summary: "Reviewer agent focused on correctness, security, regressions, and missing tests." },
-      { path: ".codex/agents/docs-researcher.toml", id: "c-agent-docs", indent: 2, category: "Subagent", layer: "Project custom agent", loads: "When explicitly spawned", summary: "Documentation verifier with an OpenAI docs MCP example." },
-      { path: ".codex/agents/ui-fixer.toml", id: "c-agent-ui", indent: 2, category: "Subagent", layer: "Project custom agent", loads: "When explicitly spawned", summary: "Implementation-focused UI worker for small targeted fixes." },
-      { path: ".codex/hooks.json", id: "c-hooks-json", indent: 1, category: "Hooks", layer: "Project .codex", loads: "When matching lifecycle events fire", summary: "Lifecycle hook wiring for session, tool, permission, and stop events." },
+      { path: ".codex/agents/pr-explorer.toml", id: "c-agent-pr-explorer", indent: 2, category: "子代理", layer: "项目自定义代理", loads: "明确启动时", summary: "只读代码库探索代理，用于改动前收集证据。" },
+      { path: ".codex/agents/reviewer.toml", id: "c-agent-reviewer", indent: 2, category: "子代理", layer: "项目自定义代理", loads: "明确启动时", summary: "关注正确性、安全性、回归风险和测试缺口的评审代理。" },
+      { path: ".codex/agents/docs-researcher.toml", id: "c-agent-docs", indent: 2, category: "子代理", layer: "项目自定义代理", loads: "明确启动时", summary: "官方文档核对代理，示例中配置了 OpenAI 文档 MCP。" },
+      { path: ".codex/agents/ui-fixer.toml", id: "c-agent-ui", indent: 2, category: "子代理", layer: "项目自定义代理", loads: "明确启动时", summary: "问题明确后执行小范围 UI 修复的代理。" },
+      { path: ".codex/hooks.json", id: "c-hooks-json", indent: 1, category: "钩子", layer: "项目 .codex 层", loads: "匹配生命周期事件时", summary: "会话、工具、权限和停止事件的钩子连接配置。" },
       { path: ".codex/hooks/", folder: true, indent: 1 },
-      { path: ".codex/hooks/session_start.ps1", id: "c-hook-session", indent: 2, category: "Hook script", layer: "Project .codex", loads: "SessionStart", summary: "Adds a short workspace context note at session start." },
-      { path: ".codex/hooks/pre_tool_use_policy.ps1", id: "c-hook-pre-tool", indent: 2, category: "Hook script", layer: "Project .codex", loads: "PreToolUse", summary: "Warns when shell commands look destructive or machine-sensitive." },
-      { path: ".codex/hooks/pre_edit_policy.ps1", id: "c-hook-pre-edit", indent: 2, category: "Hook script", layer: "Project .codex", loads: "PreToolUse for edits", summary: "Warns before edits that appear to touch secrets or credentials." },
-      { path: ".codex/hooks/permission_request.ps1", id: "c-hook-permission", indent: 2, category: "Hook script", layer: "Project .codex", loads: "PermissionRequest", summary: "Adds review context to dependency install and remote-changing approvals." },
-      { path: ".codex/hooks/post_tool_use_review.ps1", id: "c-hook-post", indent: 2, category: "Hook script", layer: "Project .codex", loads: "PostToolUse", summary: "Flags permission failures and merge conflicts after tool calls." },
-      { path: ".codex/hooks/stop_summary.ps1", id: "c-hook-stop", indent: 2, category: "Hook script", layer: "Project .codex", loads: "Stop", summary: "Reminds the final response to include changed files and verification." },
+      { path: ".codex/hooks/session_start.ps1", id: "c-hook-session", indent: 2, category: "钩子脚本", layer: "项目 .codex 层", loads: "SessionStart", summary: "会话开始时补充一段简短的工作区上下文。" },
+      { path: ".codex/hooks/pre_tool_use_policy.ps1", id: "c-hook-pre-tool", indent: 2, category: "钩子脚本", layer: "项目 .codex 层", loads: "PreToolUse", summary: "当 shell 命令看起来有破坏性或影响机器状态时提醒。" },
+      { path: ".codex/hooks/pre_edit_policy.ps1", id: "c-hook-pre-edit", indent: 2, category: "钩子脚本", layer: "项目 .codex 层", loads: "编辑前 PreToolUse", summary: "编辑目标疑似涉及密钥或凭据时提醒。" },
+      { path: ".codex/hooks/permission_request.ps1", id: "c-hook-permission", indent: 2, category: "钩子脚本", layer: "项目 .codex 层", loads: "PermissionRequest", summary: "为依赖安装和远端变更审批补充评审上下文。" },
+      { path: ".codex/hooks/post_tool_use_review.ps1", id: "c-hook-post", indent: 2, category: "钩子脚本", layer: "项目 .codex 层", loads: "PostToolUse", summary: "工具调用后标记权限失败和合并冲突。" },
+      { path: ".codex/hooks/stop_summary.ps1", id: "c-hook-stop", indent: 2, category: "钩子脚本", layer: "项目 .codex 层", loads: "Stop", summary: "提醒最终回复包含变更文件和验证状态。" },
       { path: ".codex/rules/", folder: true, indent: 1 },
-      { path: ".codex/rules/default.rules", id: "c-rules", indent: 2, category: "Rules", layer: "Project .codex", loads: "Startup after project trust", summary: "Command prefix examples for allow, prompt, and forbidden decisions." },
+      { path: ".codex/rules/default.rules", id: "c-rules", indent: 2, category: "规则", layer: "项目 .codex 层", loads: "项目被信任后的启动阶段", summary: "展示 allow、prompt、forbidden 三类命令前缀规则。" },
       { path: ".agents/", folder: true, indent: 0 },
       { path: ".agents/skills/", folder: true, indent: 1 },
-      { path: ".agents/skills/codex-interactive-tutor/SKILL.md", id: "c-skill-tutor", indent: 2, category: "Teaching skill", layer: "Repo skill", loads: "When learning or onboarding is requested", summary: "Interactive teaching workflow for this Codex configuration repository." },
-      { path: ".agents/skills/codex-interactive-tutor/scripts/show_codex_tree.ps1", id: "c-skill-tutor-script", indent: 3, category: "Skill script", layer: "Repo skill", loads: "When the tutor needs a deterministic map", summary: "Prints the core Codex configuration files using relative paths." },
-      { path: ".agents/skills/codex-config-review/SKILL.md", id: "c-skill-config", indent: 2, category: "Skill", layer: "Repo skill", loads: "When task matches its description", summary: "Workflow for reviewing or changing Codex repository configuration." },
-      { path: ".agents/skills/codex-config-review/references/checklist.md", id: "c-skill-config-ref", indent: 3, category: "Skill reference", layer: "Repo skill", loads: "When the skill needs reference material", summary: "Reference checklist for AGENTS.md, skills, hooks, and rules." },
-      { path: ".agents/skills/codex-config-review/scripts/validate_codex_layout.ps1", id: "c-skill-config-script", indent: 3, category: "Skill script", layer: "Repo skill", loads: "When the skill runs validation", summary: "Checks that the expected Codex context files exist." },
-      { path: ".agents/skills/pr-review-brief/SKILL.md", id: "c-skill-pr", indent: 2, category: "Skill", layer: "Repo skill", loads: "When PR review brief is requested", summary: "Workflow for concise PR review briefs from local changes." },
-      { path: ".agents/skills/pr-review-brief/scripts/changed_files.ps1", id: "c-skill-pr-script", indent: 3, category: "Skill script", layer: "Repo skill", loads: "When the skill collects changed files", summary: "Lists status and diff file names." },
-      { path: ".agents/skills/release-note-writer/SKILL.md", id: "c-skill-release", indent: 2, category: "Skill", layer: "Repo skill", loads: "When release note writing is requested", summary: "Workflow for turning implementation details into an internal release note." },
-      { path: ".agents/skills/release-note-writer/templates/release-note.md", id: "c-skill-release-template", indent: 3, category: "Skill template", layer: "Repo skill", loads: "When release-note-writer needs an output shape", summary: "Reusable release note template." },
+      { path: ".agents/skills/codex-config-review/", folder: true, indent: 2 },
+      { path: ".agents/skills/codex-config-review/references/", folder: true, indent: 3 },
+      { path: ".agents/skills/codex-config-review/references/checklist.md", id: "c-skill-config-ref", indent: 4, category: "技能参考", layer: "仓库技能", loads: "技能需要参考材料时", summary: "AGENTS.md、技能、钩子和规则的检查清单。" },
+      { path: ".agents/skills/codex-config-review/scripts/", folder: true, indent: 3 },
+      { path: ".agents/skills/codex-config-review/scripts/validate_codex_layout.ps1", id: "c-skill-config-script", indent: 4, category: "技能脚本", layer: "仓库技能", loads: "技能执行验证时", summary: "检查预期的 Codex 上下文文件是否存在。" },
+      { path: ".agents/skills/codex-config-review/SKILL.md", id: "c-skill-config", indent: 3, category: "技能", layer: "仓库技能", loads: "任务匹配描述时", summary: "评审或修改 Codex 仓库配置的工作流。" },
+      { path: ".agents/skills/codex-interactive-tutor/", folder: true, indent: 2 },
+      { path: ".agents/skills/codex-interactive-tutor/scripts/", folder: true, indent: 3 },
+      { path: ".agents/skills/codex-interactive-tutor/scripts/show_codex_tree.ps1", id: "c-skill-tutor-script", indent: 4, category: "技能脚本", layer: "仓库技能", loads: "教学导师需要确定性地图时", summary: "用相对路径打印核心 Codex 配置文件。" },
+      { path: ".agents/skills/codex-interactive-tutor/SKILL.md", id: "c-skill-tutor", indent: 3, category: "教学技能", layer: "仓库技能", loads: "用户请求学习或上手时", summary: "这个 Codex 配置仓库的交互式教学工作流。" },
+      { path: ".agents/skills/pr-review-brief/", folder: true, indent: 2 },
+      { path: ".agents/skills/pr-review-brief/scripts/", folder: true, indent: 3 },
+      { path: ".agents/skills/pr-review-brief/scripts/changed_files.ps1", id: "c-skill-pr-script", indent: 4, category: "技能脚本", layer: "仓库技能", loads: "技能收集变更文件时", summary: "列出 Git 状态和差异文件名。" },
+      { path: ".agents/skills/pr-review-brief/SKILL.md", id: "c-skill-pr", indent: 3, category: "技能", layer: "仓库技能", loads: "用户请求 PR 评审简报时", summary: "根据本地变更生成简短 PR 评审简报的流程。" },
+      { path: ".agents/skills/release-note-writer/", folder: true, indent: 2 },
+      { path: ".agents/skills/release-note-writer/templates/", folder: true, indent: 3 },
+      { path: ".agents/skills/release-note-writer/templates/release-note.md", id: "c-skill-release-template", indent: 4, category: "技能模板", layer: "仓库技能", loads: "发布说明技能需要输出格式时", summary: "可复用的发布说明模板。" },
+      { path: ".agents/skills/release-note-writer/SKILL.md", id: "c-skill-release", indent: 3, category: "技能", layer: "仓库技能", loads: "用户请求发布说明时", summary: "把实现细节整理成内部发布说明的工作流。" },
       { path: "docs/", folder: true, indent: 0 },
-      { path: "docs/learning-path.md", id: "c-doc-learning", indent: 1, category: "Teaching docs", layer: "Project", loads: "Manual reading or tutor skill", summary: "Lesson plan for AGENTS.md, skills, subagents, hooks, and rules." },
-      { path: "docs/subagents.md", id: "c-doc-subagents", indent: 1, category: "Docs", layer: "Project", loads: "Manual reading", summary: "Repository-specific explanation of subagent usage and custom agents." },
-      { path: "docs/codex-structure.html", id: "c-doc-html", indent: 1, category: "Docs UI", layer: "Project", loads: "Open in browser", summary: "This interactive documentation viewer." },
+      { path: "docs/learning-path.md", id: "c-doc-learning", indent: 1, category: "教学文档", layer: "项目层", loads: "人工阅读或教学技能", summary: "AGENTS.md、技能、子代理、钩子和规则的学习路线。" },
+      { path: "docs/subagents.md", id: "c-doc-subagents", indent: 1, category: "文档", layer: "项目层", loads: "人工阅读", summary: "本仓库子代理用法和自定义代理说明。" },
+      { path: "docs/codex-structure.html", id: "c-doc-html", indent: 1, category: "文档界面", layer: "项目层", loads: "浏览器打开", summary: "当前这个可交互文档浏览页。" },
       { path: "src/", folder: true, indent: 0 },
-      { path: "src/AGENTS.override.md", id: "c-src-agents", indent: 1, category: "Instructions", layer: "Nested override", loads: "When Codex starts in src", summary: "Example nested override for source-code-specific guidance." },
-      { path: "src/example.ts", id: "c-src-example", indent: 1, category: "Example code", layer: "Project", loads: "Manual reading", summary: "Tiny TypeScript sample for describing Codex asset categories." },
+      { path: "src/AGENTS.override.md", id: "c-src-agents", indent: 1, category: "指令", layer: "嵌套覆盖", loads: "Codex 从 src 启动时", summary: "源码目录专属指引的嵌套覆盖示例。" },
+      { path: "src/example.ts", id: "c-src-example", indent: 1, category: "示例代码", layer: "项目层", loads: "人工阅读", summary: "用于说明 Codex 资产分类的小型 TypeScript 示例。" },
       { path: "services/payments/", folder: true, indent: 0 },
-      { path: "services/payments/AGENTS.override.md", id: "c-payments-agents", indent: 1, category: "Instructions", layer: "Nested override", loads: "When Codex starts in services/payments", summary: "Stricter agent rules for a high-risk service area." },
-      { path: "services/payments/README.md", id: "c-payments-readme", indent: 1, category: "Docs", layer: "Project", loads: "Manual reading", summary: "Short explanation for the nested service example." }
+      { path: "services/payments/AGENTS.override.md", id: "c-payments-agents", indent: 1, category: "指令", layer: "嵌套覆盖", loads: "Codex 从 services/payments 启动时", summary: "高风险服务区域使用的更严格代理规则示例。" },
+      { path: "services/payments/README.md", id: "c-payments-readme", indent: 1, category: "文档", layer: "项目层", loads: "人工阅读", summary: "解释子目录如何携带更严格指引的示例文档。" }
     ];
 
     const tree = document.getElementById("tree");
@@ -556,10 +565,10 @@
       project: {
         label: "项目层",
         title: "项目层",
-        summary: "当前仓库中的 AGENTS、skills、subagents、hooks、rules 与示例文档。",
+        summary: "当前仓库中的 AGENTS、技能、子代理、钩子、规则与示例文档。",
         loads: "仓库被信任后按规则加载",
         category: "仓库配置",
-        content: "项目层文件来自 D:\\code\\example。点击左侧文件查看内容；点击文件夹可以展开或折叠。",
+        content: "项目层文件来自当前仓库。点击左侧文件查看内容；点击文件夹可以展开或折叠。",
         empty: "项目层没有匹配的文件。可以清空筛选词，或点击“全部展开”。"
       },
       user: {
@@ -597,8 +606,8 @@
         "Docs": "文档",
         "Config": "配置",
         "Subagent": "子代理",
-        "Hooks": "Hooks",
-        "Hook script": "Hook 脚本",
+        "Hooks": "钩子",
+        "Hook script": "钩子脚本",
         "Rules": "规则",
         "Teaching skill": "教学技能",
         "Skill": "技能",
@@ -612,7 +621,7 @@
       layer: {
         "Project": "项目层",
         "Project .codex": "项目层 .codex",
-        "Project custom agent": "项目级自定义 Agent",
+        "Project custom agent": "项目级自定义代理",
         "Repo skill": "仓库技能",
         "Nested override": "子目录覆盖规则"
       },
@@ -648,12 +657,12 @@
     const summaryZh = {
       "c-agents": "根目录仓库说明，用于稳定约定和子代理边界。",
       "c-readme": "模板仓库的快速导览。",
-      "c-config": "项目级 Codex 设置，包括 hooks、agents、备用文档和沙箱模式。",
+      "c-config": "项目级 Codex 设置，包括钩子、代理、备用文档和沙箱模式。",
       "c-agent-pr-explorer": "只读代码路径探索器，适合在修改前收集证据。",
       "c-agent-reviewer": "关注正确性、安全性、回归风险和测试缺口的评审代理。",
       "c-agent-docs": "带 OpenAI docs MCP 示例的文档核验代理。",
       "c-agent-ui": "用于小范围 UI 修复的实现型子代理。",
-      "c-hooks-json": "生命周期 Hook 的接线配置，覆盖会话、工具、权限和结束事件。",
+      "c-hooks-json": "生命周期钩子的接线配置，覆盖会话、工具、权限和结束事件。",
       "c-hook-session": "会话开始时补充简短工作区上下文。",
       "c-hook-pre-tool": "在 shell 命令看起来有破坏性或涉及机器状态时提醒。",
       "c-hook-pre-edit": "在编辑疑似密钥或凭证路径前提醒。",
@@ -664,14 +673,14 @@
       "c-skill-tutor": "用于学习这个 Codex 配置仓库的交互式教学流程。",
       "c-skill-tutor-script": "用相对路径打印核心 Codex 配置文件。",
       "c-skill-config": "审查或修改 Codex 仓库配置的专项流程。",
-      "c-skill-config-ref": "AGENTS.md、skills、hooks、rules 的检查清单。",
+      "c-skill-config-ref": "AGENTS.md、技能、钩子和规则的检查清单。",
       "c-skill-config-script": "检查预期的 Codex 上下文文件是否存在。",
       "c-skill-pr": "根据本地变更生成简短 PR 评审摘要的流程。",
-      "c-skill-pr-script": "列出 Git 状态和 diff 文件名。",
+      "c-skill-pr-script": "列出 Git 状态和差异文件名。",
       "c-skill-release": "把实现细节整理成内部发布说明的流程。",
       "c-skill-release-template": "可复用的发布说明模板。",
-      "c-doc-learning": "AGENTS.md、skills、subagents、hooks、rules 的学习路线。",
-      "c-doc-subagents": "本仓库中子代理用法和 custom agents 的说明。",
+      "c-doc-learning": "AGENTS.md、技能、子代理、钩子和规则的学习路线。",
+      "c-doc-subagents": "本仓库中子代理用法和自定义代理的说明。",
       "c-doc-html": "当前这个可交互的文档浏览页。",
       "c-src-agents": "源代码目录下的覆盖说明示例。",
       "c-src-example": "用于说明 Codex 资产分类的小型 TypeScript 示例。",
@@ -870,7 +879,7 @@
 
 ## 项目身份
 
-这是一个 Codex 上下文示例仓库，用于演示如何把仓库级说明、技能、subagents、hooks 和 rules 组织成一个可交互学习的团队模板。
+这是一个 Codex 上下文示例仓库，用于演示如何把仓库级说明、技能、subagent、hook 和 rule 组织成一个可交互学习的团队模板。
 
 林家涛在星陀智能产品研发部工作；这个事实只用于说明模板作者背景，不要把个人机器路径或个人账号写进可复制的仓库说明里。
 
@@ -895,7 +904,7 @@
 - `AGENTS.md`: 每次会话都会进入上下文，放少量稳定、全仓库适用的约定。
 - `AGENTS.override.md`: 放在子目录里，用于替换更上层的 `AGENTS.md` 规则。
 - `.agents/skills/*/SKILL.md`: 任务匹配时才加载，用于专项流程。
-- `.codex/agents/*.toml`: 项目级 custom agents，只有用户明确要求并行代理或指定 agent 时才使用。
+- `.codex/agents/*.toml`: 项目级自定义代理，只有用户明确要求并行代理或指定代理时才使用。
 - `.codex/hooks.json`: 声明生命周期事件和要执行的脚本。
 - `.codex/rules/default.rules`: 声明命令前缀审批规则。
 
@@ -907,35 +916,35 @@
 
 1. 先用 `README.md` 和 `docs/learning-path.md` 说明学习路线。
 2. 再解释 `AGENTS.md` 为什么适合放稳定、少量、全仓库的规则。
-3. 接着讲 `.agents/skills/`，强调 skills 是按需加载的工作流。
-4. 然后讲 `.codex/agents/` 和 `docs/subagents.md`，强调 subagents 只在用户明确要求并行代理时使用。
-5. 再讲 `.codex/hooks.json` 与 `.codex/hooks/`，强调 hooks 是确定性脚本和信任边界。
+3. 接着讲 `.agents/skills/`，强调技能是按需加载的工作流。
+4. 然后讲 `.codex/agents/` 和 `docs/subagents.md`，强调子代理只在用户明确要求并行代理时使用。
+5. 再讲 `.codex/hooks.json` 与 `.codex/hooks/`，强调钩子是确定性脚本和信任边界。
 6. 最后讲 `.codex/rules/default.rules`，强调它控制沙箱外命令审批。
 
-每一步都要让学习者做一个小练习，例如“请让 Codex 找出当前 lesson 对应的文件，并说明它何时加载”。不要一次性倾倒全部概念。
+每一步都要让学习者做一个小练习，例如“请让 Codex 找出当前课程对应的文件，并说明它何时加载”。不要一次性倾倒全部概念。
 
-## Subagent 使用边界
+## 子代理使用边界
 
-- 只有当用户明确要求 subagent、并行代理、多个 agent 分工，或指定某个 custom agent 时才启动子代理。
+- 只有当用户明确要求子代理、并行代理、多个代理分工，或指定某个自定义代理时才启动子代理。
 - 优先把互不冲突的读代码、查文档、验证、局部实现任务拆给不同 agent。
 - 不要把下一步马上依赖的阻塞任务交给子代理后空等；主线程要继续推进不重叠的工作。
 - 给 worker 类 agent 明确文件或模块所有权，避免并行修改同一文件。
 
 ## 提交前检查
 
-- 配置变更后检查 JSON/TOML/Rules 文件是否能被人直接读懂。
-- Hook 脚本必须能在没有输入或输入异常时安全退出。
+- 配置变更后检查 JSON/TOML/rule 文件是否能被人直接读懂。
+- 钩子脚本必须能在没有输入或输入异常时安全退出。
 - 技能描述要明确触发场景，避免过宽导致误触发。
   </script>
 
   <script type="text/plain" id="c-readme">
-# Codex Context Repository
+# Codex 上下文教学仓库
 
 这个仓库是一个 Codex 配置示例，展示四类常用上下文资产如何一起工作：
 
 - `AGENTS.md`: 仓库级长期说明，Codex 每次进入仓库时读取。
 - `.agents/skills/`: 仓库内可复用技能，适合封装专项工作流。
-- `.codex/agents/`: 项目级 custom agents，用于 subagent 并行协作。
+- `.codex/agents/`: 项目级自定义代理，用于子代理并行协作。
 - `.codex/hooks.json` 和 `.codex/hooks/`: 生命周期脚本，用来做确定性的检查、记录和提醒。
 - `.codex/rules/default.rules`: 命令审批规则，用来控制哪些命令可以在沙箱外运行、提示或禁止。
 
@@ -949,14 +958,14 @@
 带我学一下这个仓库里的 Codex 配置。
 ```
 
-`AGENTS.md` 会指引 Codex 使用 `.agents/skills/codex-interactive-tutor/SKILL.md`，按 `docs/learning-path.md` 的顺序带他学习 `AGENTS.md`、skills、subagents、hooks 和 rules。
+`AGENTS.md` 会指引 Codex 使用 `.agents/skills/codex-interactive-tutor/SKILL.md`，按 `docs/learning-path.md` 的顺序带他学习 `AGENTS.md`、技能、子代理、钩子和规则。
 
 ## 快速理解
 
 1. 先看根目录 `AGENTS.md`，它说明项目背景、工作边界和提交前检查。
 2. 再看 `.agents/skills/codex-interactive-tutor/SKILL.md`，它负责交互式教学。
 3. 再看 `.agents/skills/` 里的其他技能，它们只在任务匹配时加载，避免把所有细节塞进主上下文。
-4. 然后看 `.codex/agents/` 和 `docs/subagents.md`，了解如何把探索、评审、修复拆给不同 subagent。
+4. 然后看 `.codex/agents/` 和 `docs/subagents.md`，了解如何把探索、评审、修复拆给不同子代理。
 5. 再看 `.codex/hooks.json`，它把 Codex 生命周期事件绑定到 PowerShell 脚本。
 6. 最后看 `.codex/rules/default.rules`，它用 `prefix_rule` 演示允许、提示和禁止三类命令策略。
 
@@ -1373,61 +1382,61 @@ prefix_rule(
   <script type="text/plain" id="c-skill-tutor">
 ---
 name: codex-interactive-tutor
-description: Use when teaching, learning, onboarding, explaining, or practicing this repository's Codex configuration, including AGENTS.md, skills, subagents, hooks, rules, and the HTML structure viewer.
+description: 当用户想学习、讲解、上手、演示或练习本仓库的 Codex 配置时使用，包括 AGENTS.md、技能、子代理、钩子、规则和 HTML 结构展示页。
 ---
 
-# Codex Interactive Tutor
+# Codex 交互式教学导师
 
-Use this skill to turn this repository into an interactive Codex lesson.
+用这个技能把当前仓库变成一个可交互的 Codex 配置课程。
 
-## Teaching Contract
+## 教学约定
 
-- Use repository-relative paths only.
-- Teach in Chinese by default.
-- Ask one learning question or exercise at a time.
-- Keep each explanation short, then ask the learner to inspect or reason about a concrete file.
-- Read the relevant file before explaining it; do not rely on memory.
-- Do not start subagents unless the learner explicitly asks for a live subagent demo.
+- 只使用仓库内相对路径。
+- 默认用中文教学。
+- 一次只问一个学习问题或练习。
+- 每段解释都要短，然后让学习者查看或思考一个具体文件。
+- 解释前先读相关文件，不要凭记忆讲。
+- 除非学习者明确要求现场演示子代理，否则不要启动子代理。
 
-## Lesson Flow
+## 课程流程
 
-Start with `docs/learning-path.md`. Follow its lesson order unless the learner asks for a specific topic:
+先看 `docs/learning-path.md`。除非学习者指定主题，否则按它的顺序推进：
 
-1. Map: `README.md` and `docs/codex-structure.html`.
-2. Instructions: `AGENTS.md` and nested `AGENTS.override.md` examples.
-3. Skills: `.agents/skills/*/SKILL.md`.
-4. Subagents: `docs/subagents.md` and `.codex/agents/*.toml`.
-5. Hooks: `.codex/hooks.json` and `.codex/hooks/*.ps1`.
-6. Rules: `.codex/rules/default.rules`.
-7. Practice: one small modification and one verification command.
+1. 地图：`README.md` 和 `docs/codex-structure.html`。
+2. 指令：`AGENTS.md` 和嵌套的 `AGENTS.override.md` 示例。
+3. 技能：`.agents/skills/*/SKILL.md`。
+4. 子代理：`docs/subagents.md` 和 `.codex/agents/*.toml`。
+5. 钩子：`.codex/hooks.json` 和 `.codex/hooks/*.ps1`。
+6. 规则：`.codex/rules/default.rules`。
+7. 练习：做一个小改动，并运行一个验证命令。
 
-## Recommended Opening
+## 推荐开场
 
-Say:
+可以这样开场：
 
 ```text
-我们先把这个仓库当成一个 Codex 配置沙盘。第一步我会只看相对路径，帮你画出 AGENTS、skills、subagents、hooks、rules 的分工。然后每一步我给你一个小练习，你回答后我再带你进入下一层。
+我们先把这个仓库当成一个 Codex 配置沙盘。第一步我会只看相对路径，帮你画出 AGENTS、技能、子代理、钩子、规则的分工。然后每一步我给你一个小练习，你回答后我再带你进入下一层。
 ```
 
-Then read `README.md` and `docs/learning-path.md`, summarize the map, and ask which lesson to start with. Recommend Lesson 0.
+然后读取 `README.md` 和 `docs/learning-path.md`，概括整张地图，并询问从哪一课开始。默认推荐第 0 课。
 
-## Explanation Pattern
+## 讲解格式
 
-For each lesson, use this shape:
+每一课都按这个格式讲：
 
-- `本课目标`: one sentence.
-- `关键文件`: relative paths only.
-- `它何时加载`: session start, skill trigger, explicit subagent request, lifecycle event, or startup rules scan.
-- `常见误区`: one concrete trap.
-- `小练习`: one short task for the learner.
+- `本课目标`: 一句话。
+- `关键文件`: 只写相对路径。
+- `它何时加载`: 会话启动、技能触发、明确请求子代理、生命周期事件，或启动时扫描规则。
+- `常见误区`: 一个具体坑。
+- `小练习`: 一个短任务。
 
-## Boundaries
+## 边界
 
-- `AGENTS.md` is for stable always-on guidance.
-- Skills are for reusable task workflows that should load only when relevant.
-- Custom agents in `.codex/agents/*.toml` are for explicit subagent delegation, not general workflow instructions.
-- Hooks are deterministic scripts and usually require trust before running.
-- Rules control which commands can run outside the sandbox.
+- `AGENTS.md` 用来放稳定、常驻的全仓库指引。
+- 技能用于可复用的任务工作流，只应在相关任务出现时加载。
+- `.codex/agents/*.toml` 里的自定义代理用于明确的子代理委派，不用于承载普通流程说明。
+- 钩子是确定性脚本，通常需要信任项目后才会运行。
+- 规则控制哪些命令可以在沙箱外运行。
   </script>
 
   <script type="text/plain" id="c-skill-tutor-script">
@@ -1456,60 +1465,60 @@ foreach ($path in $paths) {
   <script type="text/plain" id="c-skill-config">
 ---
 name: codex-config-review
-description: Use when reviewing or changing Codex repository configuration such as AGENTS.md, .codex/hooks.json, .codex/rules/*.rules, or .agents/skills. Do not use for normal application code reviews.
+description: 当用户要评审或修改 Codex 仓库配置时使用，例如 AGENTS.md、.codex/hooks.json、.codex/rules/*.rules 或 .agents/skills；不要用于普通业务代码评审。
 ---
 
-# Codex Config Review
+# Codex 配置评审
 
-Use this workflow to review repository-level Codex behavior before changing or publishing it.
+在修改或发布仓库级 Codex 行为前，使用这个流程做配置评审。
 
-## Checklist
+## 检查清单
 
-1. Identify which layer is affected: instruction loading, skill discovery, hook execution, or command approval.
-2. Check whether the change is repo-local or user/global. Repo-local `.codex` config requires trust before loading.
-3. Keep `AGENTS.md` short and stable. Move task-specific detail into a skill.
-4. Verify hooks are deterministic, tolerate malformed JSON, and never require secrets.
-5. Verify rules use narrow prefixes and include `match` / `not_match` examples.
-6. Summarize the behavioral impact in plain language.
+1. 判断影响哪一层：指令加载、技能发现、钩子执行，还是命令审批。
+2. 判断改动是仓库级还是用户/全局级。仓库级 `.codex` 配置通常需要信任后才会加载。
+3. 保持 `AGENTS.md` 简短稳定；任务专项细节放进技能。
+4. 确认钩子是确定性的，能处理异常 JSON，并且不需要任何密钥。
+5. 确认规则使用窄命令前缀，并包含 `match` / `not_match` 示例。
+6. 用普通人能看懂的话总结行为影响。
 
-## Output Format
+## 输出格式
 
-Return:
+返回：
 
-- `Scope`: affected files and runtime layer.
-- `Behavior`: what Codex will do differently.
-- `Risk`: anything requiring trust, approval, or restart.
-- `Verification`: commands or manual checks performed.
+- `范围`: 受影响的文件和运行时层级。
+- `行为`: Codex 会出现什么不同。
+- `风险`: 是否需要信任、审批或重启。
+- `验证`: 已执行的命令或人工检查。
   </script>
 
   <script type="text/plain" id="c-skill-config-ref">
-# Codex Config Review Reference
+# Codex 配置评审参考
 
-Use this quick reference while reviewing config changes.
+评审配置改动时使用这份快速参考。
 
 ## AGENTS.md
 
-- Stable, repo-wide instructions only.
-- Keep secrets and customer data out.
-- Prefer short, direct rules over long policy prose.
+- 只放稳定、全仓库适用的指令。
+- 不要放密钥或客户数据。
+- 优先写短而直接的规则，不写长篇政策说明。
 
-## Skills
+## 技能
 
-- `SKILL.md` requires frontmatter with `name` and `description`.
-- Description should say exactly when the skill should trigger.
-- Put scripts and templates beside the skill so the workflow is reproducible.
+- `SKILL.md` 需要头部元数据，并包含 `name` 和 `description`。
+- `description` 要准确说明什么时候触发该技能。
+- 脚本和模板应放在技能目录旁边，让工作流可复现。
 
-## Hooks
+## 钩子
 
-- Hook scripts receive JSON on stdin.
-- Scripts should exit cleanly if stdin is empty or malformed.
-- Project hooks load only when the `.codex` layer is trusted.
+- 钩子脚本通过标准输入接收 JSON。
+- 标准输入为空或格式错误时，脚本也应安全退出。
+- 项目级钩子通常只有在 `.codex` 层被信任后才会加载。
 
-## Rules
+## 规则
 
-- Prefer exact command prefixes.
-- Use `prompt` for network, install, or remote-changing commands.
-- Use `forbidden` for destructive commands unless a safer workflow exists.
+- 优先使用精确的命令前缀。
+- 网络、安装依赖、修改远端状态的命令使用 `prompt`。
+- 破坏性命令使用 `forbidden`，除非已经设计了更安全的流程。
   </script>
 
   <script type="text/plain" id="c-skill-config-script">
@@ -1517,7 +1526,10 @@ $ErrorActionPreference = "Stop"
 
 $required = @(
   "AGENTS.md",
+  "docs/learning-path.md",
   ".agents/skills/codex-config-review/SKILL.md",
+  ".agents/skills/codex-interactive-tutor/SKILL.md",
+  ".codex/agents/pr-explorer.toml",
   ".codex/hooks.json",
   ".codex/rules/default.rules"
 )
@@ -1540,27 +1552,27 @@ Write-Output "Codex layout looks complete."
   <script type="text/plain" id="c-skill-pr">
 ---
 name: pr-review-brief
-description: Use when asked to prepare a concise pull request review brief from local changes. Focus on risks, changed files, tests, and reviewer notes. Do not use for creating marketing copy or release notes.
+description: 当用户要求基于本地改动准备简短 PR 评审说明时使用；聚焦风险、变更文件、测试和给评审人的备注；不要用于营销文案或发布说明。
 ---
 
-# PR Review Brief
+# PR 评审简报
 
-Use this skill when a reviewer needs fast orientation.
+当评审人需要快速了解改动时使用这个技能。
 
-## Workflow
+## 工作流
 
-1. Run `git status --short` and identify modified files.
-2. Inspect the diff before summarizing.
-3. Lead with bugs, regressions, and missing tests.
-4. Keep the summary short enough to paste into a PR comment.
-5. Mention any command that could not be run.
+1. 运行 `git status --short`，确认改动文件。
+2. 先看差异，再总结。
+3. 优先指出 bug、回归风险和缺失测试。
+4. 摘要要短到可以直接粘贴进 PR 评论。
+5. 说明哪些命令没能运行。
 
-## Review Brief Shape
+## 简报格式
 
-- `Changed`: the files and behavior touched.
-- `Findings`: ordered by severity, with file references.
-- `Tests`: what was run and what remains unverified.
-- `Reviewer note`: context the next reviewer should know.
+- `改动`: 涉及的文件和行为。
+- `发现`: 按严重程度排序，并附文件引用。
+- `测试`: 已运行的检查和尚未验证的内容。
+- `评审备注`: 下一个评审人需要知道的背景。
   </script>
 
   <script type="text/plain" id="c-skill-pr-script">
@@ -1573,54 +1585,54 @@ git diff --name-only
   <script type="text/plain" id="c-skill-release">
 ---
 name: release-note-writer
-description: Use when converting merged changes into a short internal release note. Include user-visible impact, operational notes, and rollback guidance. Do not use for deep code review.
+description: 当用户要把已合并或待发布的改动整理成简短内部发布说明时使用；包含用户可感知影响、运维注意事项和回滚建议；不要用于深度代码评审。
 ---
 
-# Release Note Writer
+# 发布说明撰写器
 
-Turn implementation details into a brief internal release note.
+把实现细节整理成简短的内部发布说明。
 
-## Inputs To Gather
+## 需要收集的信息
 
-- What changed.
-- Who is affected.
-- How to verify it in the product.
-- Any rollback or config toggle.
+- 改了什么。
+- 谁会受到影响。
+- 如何在产品里验证。
+- 是否有回滚方式或配置开关。
 
-## Output Format
+## 输出格式
 
-Use `templates/release-note.md` and keep the final note direct.
+使用 `templates/release-note.md`，最终说明要直接、短、能发。
   </script>
 
   <script type="text/plain" id="c-skill-release-template">
-# Release Note
+# 发布说明
 
-## Summary
+## 摘要
 
-One sentence describing the user-visible change.
+用一句话说明用户能感知到的变化。
 
-## Impact
+## 影响
 
-- Affected users:
-- Affected flows:
-- Operational notes:
+- 受影响用户：
+- 受影响流程：
+- 运维注意事项：
 
-## Verification
+## 验证
 
-- Checked:
-- Not checked:
+- 已检查：
+- 未检查：
 
-## Rollback
+## 回滚
 
-How to disable or revert the change if needed.
+如果需要，如何禁用或回退这次改动。
   </script>
 
   <script type="text/plain" id="c-doc-learning">
-# Codex Context Learning Path
+# Codex 上下文学习路线
 
 这份学习路线用于配合 `.agents/skills/codex-interactive-tutor/SKILL.md`。学习者可以直接让 Codex 读取这份文档，并按步骤带自己练习。
 
-## Lesson 0: 先看地图
+## 第 0 课：先看地图
 
 目标：知道这个仓库有哪些 Codex 配置层。
 
@@ -1632,10 +1644,10 @@ How to disable or revert the change if needed.
 练习：
 
 ```text
-请用相对路径列出这个仓库里和 Codex 配置有关的文件，并按 AGENTS、skills、subagents、hooks、rules 分类。
+请用相对路径列出这个仓库里和 Codex 配置有关的文件，并按 AGENTS、技能、子代理、钩子、规则分类。
 ```
 
-## Lesson 1: AGENTS.md
+## 第 1 课：AGENTS.md
 
 目标：理解什么内容适合常驻上下文。
 
@@ -1651,7 +1663,7 @@ How to disable or revert the change if needed.
 请说明根目录 AGENTS.md 和 services/payments/AGENTS.override.md 的区别，并举例说明什么时候应该写 override。
 ```
 
-## Lesson 2: Skills
+## 第 2 课：技能
 
 目标：理解按需加载的工作流。
 
@@ -1665,12 +1677,12 @@ How to disable or revert the change if needed.
 练习：
 
 ```text
-请判断这四个 skill 分别适合什么用户请求触发，并指出哪个不应该放进 AGENTS.md。
+请判断这四个技能分别适合什么用户请求触发，并指出哪个不应该放进 AGENTS.md。
 ```
 
-## Lesson 3: Subagents
+## 第 3 课：子代理
 
-目标：理解并行代理和 custom agents 的边界。
+目标：理解并行代理和自定义代理的边界。
 
 要看的文件：
 
@@ -1683,10 +1695,10 @@ How to disable or revert the change if needed.
 练习：
 
 ```text
-请设计一个 prompt，让 Codex 用 pr_explorer、reviewer、docs_researcher 分工审查一个 PR，但不要真的启动 subagent。
+请设计一个提示词，让 Codex 用 `pr_explorer`、`reviewer`、`docs_researcher` 分工审查一个 PR，但不要真的启动子代理。
 ```
 
-## Lesson 4: Hooks
+## 第 4 课：钩子
 
 目标：理解生命周期脚本、信任和确定性检查。
 
@@ -1706,9 +1718,9 @@ How to disable or revert the change if needed.
 请解释 PreToolUse、PermissionRequest、PostToolUse、Stop 分别适合拦截什么问题。
 ```
 
-## Lesson 5: Rules
+## 第 5 课：规则
 
-目标：理解命令审批规则和 match / not_match。
+目标：理解命令审批规则和 `match` / `not_match`。
 
 要看的文件：
 
@@ -1717,87 +1729,87 @@ How to disable or revert the change if needed.
 练习：
 
 ```text
-请解释 default.rules 里 allow、prompt、forbidden 三种 decision 的差异，并为 git push 设计一个 prompt 规则。
+请解释 `default.rules` 里 `allow`、`prompt`、`forbidden` 三种决策的差异，并为 `git push` 设计一个需要提示确认的规则。
 ```
 
-## Lesson 6: 改造练习
+## 第 6 课：改造练习
 
 目标：把学习变成一次小改动。
 
 任选一个任务：
 
-- 新增一个只用于数据库迁移评审的 skill。
-- 新增一个只读的 `migration_reviewer` custom agent。
-- 新增一条阻止直接运行 `npm publish` 的 rule。
-- 新增一个 hook，在用户 prompt 里出现 `sk-` 时提醒不要粘贴 API key。
+- 新增一个只用于数据库迁移评审的技能。
+- 新增一个只读的 `migration_reviewer` 自定义代理。
+- 新增一条阻止直接运行 `npm publish` 的规则。
+- 新增一个钩子，在用户提示词里出现 `sk-` 时提醒不要粘贴 API key。
 
 要求：
 
 - 全程使用相对路径。
 - 修改后运行 `.agents/skills/codex-config-review/scripts/validate_codex_layout.ps1`。
-- 最后说明改动影响的是 instruction、skill、subagent、hook 还是 rule。
+- 最后说明改动影响的是指令、技能、子代理、钩子还是规则。
   </script>
 
   <script type="text/plain" id="c-doc-subagents">
-# Subagents In This Repository
+# 本仓库里的子代理
 
-Codex can run subagent workflows by spawning specialized agents in parallel, collecting their results, and returning one consolidated response. This is useful when a task has independent parts, such as codebase exploration, documentation verification, review, and implementation.
+Codex 可以并行启动多个专门的子代理，收集它们的结果，再合并成一个答复。当任务可以拆成互不依赖的部分时，这很有用，例如代码路径探索、官方文档核对、代码评审和局部实现。
 
-## Important Boundary
+## 重要边界
 
-Codex only spawns subagents when the user explicitly asks for them. Subagent runs cost more tokens and can create coordination overhead, so this repository treats them as an opt-in workflow.
+只有用户明确要求使用子代理、并行代理或指定某个自定义代理时，Codex 才应该启动子代理。子代理会消耗更多上下文和 token，也会带来协调成本，所以这个仓库把它作为显式开启的工作流。
 
-## Built-In Agent Types
+## 内置代理类型
 
-- `default`: general-purpose fallback agent.
-- `explorer`: read-heavy codebase exploration.
-- `worker`: execution-focused implementation or fixes.
+- `default`: 通用兜底代理。
+- `explorer`: 偏阅读和查证的代码库探索代理。
+- `worker`: 偏执行的实现或修复代理。
 
-## Project Custom Agents
+## 项目级自定义代理
 
-Custom agents live in `.codex/agents/*.toml`. Each file defines one agent and must include:
+自定义代理放在 `.codex/agents/*.toml`。每个文件定义一个代理，并且必须包含：
 
 - `name`
 - `description`
 - `developer_instructions`
 
-Optional fields include `nickname_candidates`, `model`, `model_reasoning_effort`, `sandbox_mode`, MCP server settings, and skill configuration.
+可选字段包括 `nickname_candidates`、`model`、`model_reasoning_effort`、`sandbox_mode`、MCP 服务配置和技能配置。
 
-## Included Agents
+## 已包含的代理
 
-- `.codex/agents/pr-explorer.toml`: read-only code path mapper.
-- `.codex/agents/reviewer.toml`: correctness, security, regression, and test-risk reviewer.
-- `.codex/agents/docs-researcher.toml`: official-documentation verifier.
-- `.codex/agents/ui-fixer.toml`: targeted implementation worker after the issue is understood.
+- `.codex/agents/pr-explorer.toml`: 只读代码路径梳理代理。
+- `.codex/agents/reviewer.toml`: 关注正确性、安全性、回归风险和测试缺口的评审代理。
+- `.codex/agents/docs-researcher.toml`: 官方文档核对代理。
+- `.codex/agents/ui-fixer.toml`: 问题已经明确后，用于小范围 UI 修复的执行代理。
 
-## Example Prompt
+## 示例提示词
 
 ```text
-Review this branch against main. Have pr_explorer map affected code paths, reviewer find real risks, and docs_researcher verify any OpenAI or framework APIs the patch relies on. Wait for all results and summarize blockers first.
+请对比 main 评审当前分支。让 pr_explorer 梳理受影响的代码路径，让 reviewer 查找真实风险，让 docs_researcher 核对补丁依赖的 OpenAI 或框架 API。等所有结果回来后，先总结阻塞问题。
 ```
 
-## Coordination Rules
+## 协作规则
 
-- Split only independent work.
-- Give each worker a clear file or module ownership boundary.
-- Keep urgent blocking work in the parent thread.
-- Close completed subagent threads when results have been integrated.
+- 只拆分互相独立的工作。
+- 给每个执行代理明确文件或模块边界。
+- 立即阻塞下一步的紧急任务留在主线程处理。
+- 子代理结果整合后，及时关闭已经完成的子线程。
   </script>
 
   <script type="text/plain" id="c-doc-html">
-This is the current HTML file. It embeds the repository tree, file metadata, and file content in text/plain script blocks so it can be opened directly without a server.
+这是当前这个 HTML 文件。它把仓库树、文件元数据和文件内容嵌入到 text/plain 脚本块中，所以不用启动服务也能直接打开。
   </script>
 
   <script type="text/plain" id="c-src-agents">
 # src/AGENTS.override.md
 
-## Source Code Rules
+## 源码目录规则
 
-- Keep examples small and dependency-free.
-- Prefer explicit names over clever abstractions.
-- When changing source files, add the smallest useful verification command to the final note.
+- 示例要小，并尽量不引入依赖。
+- 优先使用清楚直白的命名，不追求花哨抽象。
+- 修改源码文件后，在最终说明里补充最小可用的验证命令。
 
-This file demonstrates a nested override. When Codex starts in `src/`, this guidance replaces the nearest broader `AGENTS.md` at the same discovery level.
+这个文件用于演示嵌套覆盖规则。当 Codex 从 `src/` 目录开始工作时，这里的指引会覆盖同一发现层级中更外层的 `AGENTS.md`。
   </script>
 
   <script type="text/plain" id="c-src-example">
@@ -1816,21 +1828,21 @@ export function describeCodexAsset(kind: string): string {
   <script type="text/plain" id="c-payments-agents">
 # services/payments/AGENTS.override.md
 
-## Payments Service Rules
+## 支付服务规则
 
-- Treat payment examples as high-risk, even when data is fake.
-- Do not rotate keys, change billing logic, or run migration commands without explicit approval.
-- Prefer read-only inspection commands before any edit.
+- 即使数据是假的，也要把支付示例当作高风险区域处理。
+- 没有明确批准时，不要轮换密钥、修改计费逻辑或运行迁移命令。
+- 编辑前优先使用只读检查命令。
 
-This override is intentionally stricter than the root `AGENTS.md`.
+这个覆盖文件有意比根目录 `AGENTS.md` 更严格。
   </script>
 
   <script type="text/plain" id="c-payments-readme">
-# Payments Service Example
+# 支付服务示例
 
-This folder exists to show how a subdirectory can carry stricter agent instructions with `AGENTS.override.md`.
+这个目录用于展示子目录如何通过 `AGENTS.override.md` 携带更严格的代理指令。
 
-In a real repository, put service-specific build, test, deployment, and safety notes here.
+在真实仓库里，可以把该服务专属的构建、测试、部署和安全注意事项放在这里。
   </script>
 </body>
 </html>

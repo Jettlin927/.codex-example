@@ -1,9 +1,9 @@
 # src/AGENTS.override.md
 
-## Source Code Rules
+## 源码目录规则
 
-- Keep examples small and dependency-free.
-- Prefer explicit names over clever abstractions.
-- When changing source files, add the smallest useful verification command to the final note.
+- 示例要小，并尽量不引入依赖。
+- 优先使用清楚直白的命名，不追求花哨抽象。
+- 修改源码文件后，在最终说明里补充最小可用的验证命令。
 
-This file demonstrates a nested override. When Codex starts in `src/`, this guidance replaces the nearest broader `AGENTS.md` at the same discovery level.
+这个文件用于演示嵌套覆盖规则。当 Codex 从 `src/` 目录开始工作时，这里的指引会覆盖同一发现层级中更外层的 `AGENTS.md`。

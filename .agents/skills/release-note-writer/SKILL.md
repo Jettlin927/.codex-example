@@ -1,19 +1,19 @@
 ---
 name: release-note-writer
-description: Use when converting merged changes into a short internal release note. Include user-visible impact, operational notes, and rollback guidance. Do not use for deep code review.
+description: 当用户要把已合并或待发布的改动整理成简短内部发布说明时使用；包含用户可感知影响、运维注意事项和回滚建议；不要用于深度代码评审。
 ---
 
-# Release Note Writer
+# 发布说明撰写器
 
-Turn implementation details into a brief internal release note.
+把实现细节整理成简短的内部发布说明。
 
-## Inputs To Gather
+## 需要收集的信息
 
-- What changed.
-- Who is affected.
-- How to verify it in the product.
-- Any rollback or config toggle.
+- 改了什么。
+- 谁会受到影响。
+- 如何在产品里验证。
+- 是否有回滚方式或配置开关。
 
-## Output Format
+## 输出格式
 
-Use `templates/release-note.md` and keep the final note direct.
+使用 `templates/release-note.md`，最终说明要直接、短、能发。

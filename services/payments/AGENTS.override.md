@@ -1,9 +1,9 @@
 # services/payments/AGENTS.override.md
 
-## Payments Service Rules
+## 支付服务规则
 
-- Treat payment examples as high-risk, even when data is fake.
-- Do not rotate keys, change billing logic, or run migration commands without explicit approval.
-- Prefer read-only inspection commands before any edit.
+- 即使数据是假的，也要把支付示例当作高风险区域处理。
+- 没有明确批准时，不要轮换密钥、修改计费逻辑或运行迁移命令。
+- 编辑前优先使用只读检查命令。
 
-This override is intentionally stricter than the root `AGENTS.md`.
+这个覆盖文件有意比根目录 `AGENTS.md` 更严格。

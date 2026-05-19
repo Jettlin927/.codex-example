@@ -1,5 +1,5 @@
-# Payments Service Example
+# 支付服务示例
 
-This folder exists to show how a subdirectory can carry stricter agent instructions with `AGENTS.override.md`.
+这个目录用于展示子目录如何通过 `AGENTS.override.md` 携带更严格的代理指令。
 
-In a real repository, put service-specific build, test, deployment, and safety notes here.
+在真实仓库里，可以把该服务专属的构建、测试、部署和安全注意事项放在这里。
